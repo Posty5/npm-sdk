@@ -45,6 +45,12 @@ export interface ICreateTextPostBase {
   twitter?: ITwitterTextConfig;
   schedule?: IScheduleConfig;
   comments?: ICommentRequest[];
+  /**
+   * Add the saved default comments (default: **true**): the workspace's for
+   * text posts plus account defaults marked `applyToWorkspacePosts`, or the
+   * account's own. Charged like any other comment. `false` adds none.
+   */
+  allowPostDefaultComments?: boolean;
   /** Saved hashtag groups merged into the caption (at most 5). */
   hashtagGroupIds?: string[];
   /** At most 30. */

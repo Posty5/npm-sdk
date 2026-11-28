@@ -29,11 +29,14 @@ const AT = "2026-11-01T09:00:00Z";
 const YOUTUBE = { title: "Launch", description: "We shipped" };
 
 describe("mcp social-publisher toolset — workspaces and accounts", () => {
-  it("holds the catalogue's twenty-one tools, in its order", () => {
+  it("holds the catalogue's twenty-four tools, in its order", () => {
     expect(SOCIAL_PUBLISHER_TOOLS.map((tool) => tool.name)).toEqual([
       "social_workspace_list",
       "social_workspace_get",
       "social_workspace_get_for_new_post",
+      "social_workspace_get_default_comments",
+      "social_workspace_resolve_default_comments",
+      "social_workspace_set_default_comments",
       "social_account_list",
       "social_account_get",
       "social_workspace_create",
@@ -69,6 +72,36 @@ describe("mcp social-publisher toolset — workspaces and accounts", () => {
   it("social_workspace_get_for_new_post reads the workspace as a new post sees it", async () => {
     const { calls } = await runTool("social_workspace_get_for_new_post", { id: "w1" }, WORKSPACE);
     expect(route(calls[0])).toBe("GET /api/social-publisher-workspace/w1/for-new-post");
+  });
+
+  it("social_workspace_get_default_comments reads them from the workspace", async () => {
+    const comments = [{ _id: "d1", text: "Hi", postTypes: ["image"] }];
+    const { calls, value } = await runTool("social_workspace_get_default_comments", { id: "w1" }, { ...WORKSPACE, defaultComments: comments });
+    expect(route(calls[0])).toBe("GET /api/social-publisher-workspace/w1");
+    expect(value).toEqual({ comments });
+  });
+
+  it("social_workspace_resolve_default_comments asks for one post type", async () => {
+    const { calls } = await runTool("social_workspace_resolve_default_comments", { id: "w1", postType: "text" }, { comments: [], warnings: [] });
+    expect(route(calls[0])).toBe("GET /api/social-publisher-workspace/w1/default-comments/resolved");
+    expect(calls[0].params).toEqual({ postType: "text" });
+  });
+
+  it("social_workspace_resolve_default_comments refuses a story", () => {
+    expect(() => findTool("social_workspace_resolve_default_comments").input.parse({ id: "w1", postType: "story" })).toThrow();
+  });
+
+  it("social_workspace_set_default_comments replaces the whole list under the workspace's version", async () => {
+    const comments = [{ text: "Link in bio", postTypes: ["shortVideo"] }];
+    const { calls } = await runTool("social_workspace_set_default_comments", { id: "w1", version: 3, comments }, comments);
+    expect(route(calls[0])).toBe("PUT /api/social-publisher-workspace/w1/default-comments");
+    expect(calls[0].body).toEqual({ comments });
+  });
+
+  it("every publish tool takes allowPostDefaultComments", () => {
+    for (const name of ["social_post_publish_image", "social_post_publish_short_video", "social_post_publish_long_video", "social_post_publish_text"]) {
+      expect(Object.keys((findTool(name).input as any).shape)).toContain("allowPostDefaultComments");
+    }
   });
 
   it("social_account_list sends its filters and paging as query params", async () => {

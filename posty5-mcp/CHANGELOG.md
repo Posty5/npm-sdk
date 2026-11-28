@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.2.0
+
+### Added
+
+- `social_workspace_get_default_comments`, `social_workspace_resolve_default_comments` and
+  `social_workspace_set_default_comments` (76 tools in all).
+- `allowPostDefaultComments` on `social_post_publish_image`, `social_post_publish_short_video`,
+  `social_post_publish_long_video` and `social_post_publish_text`. Saved defaults are added (and charged) unless it is
+  `false`.
+- `comments` now takes up to 10 per platform, 30 in all.
+
 ## 2.1.0 — Remove a post from one platform
 
 - `social_post_remove_from_platforms` takes an optional `platform`: the post

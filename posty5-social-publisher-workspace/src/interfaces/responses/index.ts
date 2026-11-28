@@ -1,3 +1,4 @@
+import { IWorkspaceDefaultComment } from "../default-comments";
 import { IPaginationResponse } from "@posty5/core";
 
 // ============================================================================
@@ -33,6 +34,8 @@ export interface IWorkspaceResponse {
   description: string;
   imageUrl?: string;
   account: IWorkspaceAccount;
+  /** The comments every new post to this workspace starts with. */
+  defaultComments?: IWorkspaceDefaultComment[];
 }
 
 export interface IWorkspaceSampleDetails {

@@ -1158,6 +1158,19 @@ We're here to help you succeed with Posty5!
 
 ---
 
+## 💬 Default comments (5.3.0)
+
+Every create request and publish option takes `allowPostDefaultComments` (default `true`). The API then adds the
+saved defaults after `comments`: on a workspace post, the workspace's defaults for this post type plus account
+defaults marked `applyToWorkspacePosts`; on an account post, that account's defaults. **They are charged like any
+other comment.** A post may send up to 10 comments per platform (30 in all); defaults past that are dropped and listed
+in the result's `warnings`. Nothing is added when the plan does not include comments.
+
+```typescript
+// Your own list only:
+await posts.createTextPostToWorkspace({ workspaceId, caption: "Hello", comments: [{ text: "First!" }], allowPostDefaultComments: false });
+```
+
 ## 📝 Text posts and stories (4.6.0)
 
 ```ts

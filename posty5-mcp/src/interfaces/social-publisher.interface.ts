@@ -16,6 +16,8 @@ export interface IVideoPostArgs extends ISocialPostTargetArgs {
   facebook?: IFacebookPageConfig;
   instagram?: IInstagramConfig;
   comment?: ICommentRequest;
+  /** False adds none of the saved default comments; absent or true adds them. */
+  allowPostDefaultComments?: boolean;
   scheduledAt?: string;
   tag?: string;
   refId?: string;

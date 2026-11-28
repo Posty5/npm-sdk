@@ -516,6 +516,8 @@ export class SocialPublisherPostClient {
       tag: options.tag,
       refId: options.refId,
       comment: options.comment,
+      comments: options.comments,
+      allowPostDefaultComments: options.allowPostDefaultComments,
     };
 
     // Auto-detect video source type
@@ -576,6 +578,8 @@ export class SocialPublisherPostClient {
       tag: options.tag,
       refId: options.refId,
       comment: options.comment,
+      comments: options.comments,
+      allowPostDefaultComments: options.allowPostDefaultComments,
     };
 
     // Route to appropriate method based on detected source
@@ -700,6 +704,8 @@ export class SocialPublisherPostClient {
       tag: options.tag,
       refId: options.refId,
       comment: options.comment,
+      comments: options.comments,
+      allowPostDefaultComments: options.allowPostDefaultComments,
     };
 
     const target = isFile ? "by-file" : "by-url";
@@ -760,6 +766,8 @@ export class SocialPublisherPostClient {
       tag: options.tag,
       refId: options.refId,
       comment: options.comment,
+      comments: options.comments,
+      allowPostDefaultComments: options.allowPostDefaultComments,
     };
 
     const target = isFile ? "by-file" : "by-url";

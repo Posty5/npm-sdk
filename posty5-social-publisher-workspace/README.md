@@ -129,6 +129,27 @@ try {
 }
 ```
 
+## 💬 Default comments (5.1.0)
+
+A workspace keeps up to 10 default comments. Every new post to it starts with the active ones whose `postTypes`
+match the post (empty means every type), aimed at the platforms flagged on each that the workspace has an account on.
+Account defaults marked `applyToWorkspacePosts` are added after them. **Each added comment is charged like any other
+comment**; a create request turns them off with `allowPostDefaultComments: false`.
+
+```typescript
+const ws = await workspaces.get("workspace-id");
+
+await workspaces.setDefaultComments("workspace-id", [
+  { text: "Full video on our channel 👉 https://example.com", postTypes: ["shortVideo"], postToInstagram: false },
+  { text: "Thanks for watching!", delayMinutes: 60 },
+], ws.__v);
+
+// What a new image post would get right now:
+const { comments, warnings } = await workspaces.resolveDefaultComments("workspace-id", "image");
+```
+
+A post copies its defaults when it is created: editing a default later never changes an existing or scheduled post.
+
 ## 📚 API Reference & Examples
 
 ### create()

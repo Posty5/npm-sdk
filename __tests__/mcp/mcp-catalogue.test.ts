@@ -24,7 +24,7 @@ const EXPECTED_COUNTS: Record<string, number> = {
   "short-links": 15,
   "qr-codes": 11,
   "html-hosting": 20,
-  "social-publisher": 21,
+  "social-publisher": 24,
 };
 
 /** The ✋ tools of the table. */
@@ -54,8 +54,8 @@ function registeredNames(options: Parameters<typeof createPosty5McpServer>[0]): 
 }
 
 describe("@posty5/mcp — the catalogue", () => {
-  it("holds 73 tools, as many per toolset as the table lists", () => {
-    expect(CATALOGUE).toHaveLength(73);
+  it("holds 76 tools, as many per toolset as the table lists", () => {
+    expect(CATALOGUE).toHaveLength(76);
     for (const name of TOOLSET_NAMES) {
       expect([name, CATALOGUE.filter((tool) => tool.toolset === name).length]).toEqual([name, EXPECTED_COUNTS[name]]);
     }

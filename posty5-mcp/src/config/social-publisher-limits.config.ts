@@ -15,3 +15,9 @@ export const THREADS_TEXT_MAX_LENGTH = 500;
 
 /** Longest X post, in X's weighted characters (a link counts 23) — stated, not checked here, since the weighting is X's. */
 export const TWITTER_TEXT_MAX_WEIGHTED_LENGTH = 280;
+
+/** Most default comments one workspace may keep. */
+export const MAX_WORKSPACE_DEFAULT_COMMENTS = 10;
+
+/** Post types a default comment may be limited to (stories take no comments). */
+export const COMMENT_POST_TYPES = ["shortVideo", "longVideo", "image", "text"] as const;
