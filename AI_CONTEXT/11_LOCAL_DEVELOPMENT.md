@@ -15,6 +15,9 @@
 
 ## Working rules
 
+- The publishing workflow uses Node.js 22 because the Angular OAuth workspace
+  requires the Angular 22 build toolchain. Runtime support of the other SDKs is
+  still defined by their individual package manifests.
 - Prefer clean installs from the lockfile.
 - Run commands from the `npm-sdk/` project root.
 - Do not commit generated output, dependencies, archives, credentials, or local logs.
