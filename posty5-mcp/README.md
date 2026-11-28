@@ -60,7 +60,7 @@ The server writes the protocol to stdout and everything else to stderr.
 | `qr-codes` | ✅ | QR codes of every type, QR templates, download links (PNG / SVG / print PDF) and scannability checks |
 | `html-hosting` | ✅ | Hosted pages, their variables, form submissions |
 | `social-publisher` | ✅ | Workspaces, connected accounts, posts to every platform |
-73 tools in all; `listToolsets()` and `listTools()` describe them.
+76 tools in all; `listToolsets()` and `listTools()` describe them.
 
 The store toolsets (`store`, `store-catalog`, `store-orders`, `store-shipping`,
 `store-dropshipping`) left this package in 2.0.0: the Online Store Builder is

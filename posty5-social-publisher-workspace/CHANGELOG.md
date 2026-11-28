@@ -1,5 +1,21 @@
 # Changelog
 
+## 5.1.0
+
+### Added
+
+- **Workspace default comments.** `getDefaultComments(id)`, `setDefaultComments(id, comments, version)`
+  (at most 10, the whole list; versioned like every workspace write), `generateDefaultCommentUploadUrls(id, fileTypes)`,
+  `uploadDefaultCommentImage(id, image)` and `resolveDefaultComments(id, postType)`. Each default has `postTypes`
+  (`shortVideo`, `longVideo`, `image`, `text`; empty means all) and per-platform flags.
+- `IWorkspaceResponse.defaultComments`.
+
+### Note on billing
+
+Every new post to a workspace now starts with its defaults unless the create request sends
+`allowPostDefaultComments: false` (see `@posty5/social-publisher-post` 5.3.0). **Each added comment is charged like any
+other comment.** Nothing changes until defaults are saved.
+
 ## 5.0.1
 
 ### Security

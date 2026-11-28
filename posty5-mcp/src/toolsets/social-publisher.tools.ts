@@ -1,4 +1,4 @@
-import { MAX_COMMENT_DELAY_MINUTES, MAX_COMMENT_LENGTH, MAX_POST_COMMENTS } from "@posty5/social-publisher-post";
+import { MAX_COMMENT_DELAY_MINUTES, MAX_COMMENT_LENGTH, MAX_POST_COMMENTS_PER_PLATFORM, MAX_POST_COMMENTS_TOTAL } from "@posty5/social-publisher-post";
 import { z } from "zod";
 import {
   IMAGE_FROM_URL,
@@ -15,7 +15,14 @@ import {
   TIKTOK_PRIVACY_LEVELS,
   TWITTER_REPLY_SETTINGS,
 } from "../config/social-publisher-enums.config";
-import { IMAGE_CAPTION_MAX_LENGTH, THREADS_TEXT_MAX_LENGTH, TWITTER_TEXT_MAX_WEIGHTED_LENGTH, YOUTUBE_TITLE_MAX_LENGTH } from "../config/social-publisher-limits.config";
+import {
+  COMMENT_POST_TYPES,
+  IMAGE_CAPTION_MAX_LENGTH,
+  MAX_WORKSPACE_DEFAULT_COMMENTS,
+  THREADS_TEXT_MAX_LENGTH,
+  TWITTER_TEXT_MAX_WEIGHTED_LENGTH,
+  YOUTUBE_TITLE_MAX_LENGTH,
+} from "../config/social-publisher-limits.config";
 import { dateField } from "../core/date-field.helper";
 import { defineTool, idField, pageFields, pickPage, requireExactlyOne, requireFields, versionField, withoutPaging } from "../core/define-tool.helper";
 import {
@@ -107,9 +114,29 @@ const commentsField = z
       ...commentFlags,
     }),
   )
-  .max(MAX_POST_COMMENTS)
+  .max(MAX_POST_COMMENTS_TOTAL)
   .optional()
-  .describe(`Up to ${MAX_POST_COMMENTS} comments posted under the post once it is live, in order. Each is charged separately; see account_get_operation_costs.`);
+  .describe(`Up to ${MAX_POST_COMMENTS_PER_PLATFORM} comments per platform (${MAX_POST_COMMENTS_TOTAL} in all), posted under the post once it is live, in order. Each is charged separately; see account_get_operation_costs.`);
+
+/** Whether the saved default comments are added; the same rule for every publish tool. */
+const allowDefaultCommentsField = z
+  .boolean()
+  .optional()
+  .describe(
+    "Add the saved default comments (default true): a workspace's defaults for this post type plus account defaults marked applyToWorkspacePosts, or an account's own. They are added after `comments` and charged like any other comment. Send false to add none — do so when you already put the defaults you want into `comments` (social_workspace_resolve_default_comments lists them).",
+  );
+
+/** One workspace default comment, as social_workspace_set_default_comments takes it. */
+const workspaceDefaultCommentField = z.object({
+  _id: z.string().optional().describe("Send it back to edit this default; omit it to add one."),
+  text: z.string().min(1).max(MAX_COMMENT_LENGTH),
+  delayMinutes: z.number().int().min(0).max(MAX_COMMENT_DELAY_MINUTES).optional().describe("Minutes to wait after the post is live. Default 0."),
+  imageUrl: z.string().url().optional().describe("A public image to attach — Facebook and Threads only."),
+  isActive: z.boolean().optional().describe("An inactive default is kept but never added. Default true."),
+  postTypes: z.array(z.enum(COMMENT_POST_TYPES)).optional().describe("The post types it is added to. Empty or absent: all of them."),
+  ...commentFlags,
+});
+
 
 /** The fields both video tools take. */
 const videoPostFields = {
@@ -121,6 +148,7 @@ const videoPostFields = {
   facebook: facebookBlock,
   instagram: instagramBlock,
   comment: videoCommentField,
+  allowPostDefaultComments: allowDefaultCommentsField,
   scheduledAt: scheduledAtField,
   ...labelFields,
 };
@@ -162,6 +190,44 @@ export const SOCIAL_PUBLISHER_TOOLS: IToolDefinition[] = [
       "A workspace's connected accounts per platform, as a new post sees them. Call it before publishing to a workspace: the post needs a block for each connected platform (youtube, tiktok, facebook, instagram).",
     input: z.object({ id: idField(WORKSPACE_ID) }),
     run: ({ id }, { clients }) => clients.workspaces.getForNewPost(id),
+  }),
+  defineTool({
+    name: "social_workspace_get_default_comments",
+    toolset: "social-publisher",
+    access: "read",
+    title: "Workspace default comments",
+    description:
+      "The comments every new post to this workspace starts with, in order, each with the post types it applies to (empty = all) and its platforms. Read the workspace's __v with social_workspace_get before changing them.",
+    input: z.object({ id: idField(WORKSPACE_ID) }),
+    run: async ({ id }, { clients }) => ({ comments: await clients.workspaces.getDefaultComments(id) }),
+  }),
+  defineTool({
+    name: "social_workspace_resolve_default_comments",
+    toolset: "social-publisher",
+    access: "read",
+    title: "Preview a new post's default comments",
+    description:
+      "The default comments a new post of postType to this workspace would get right now: the workspace's own for that type, then account defaults marked applyToWorkspacePosts, aimed only at platforms the workspace has accounts on. warnings lists any dropped at a platform's ceiling. To publish an edited list, pass it as the post's comments with allowPostDefaultComments: false.",
+    input: z.object({ id: idField(WORKSPACE_ID), postType: z.enum(COMMENT_POST_TYPES) }),
+    run: ({ id, postType }, { clients }) => clients.workspaces.resolveDefaultComments(id, postType),
+  }),
+  defineTool({
+    name: "social_workspace_set_default_comments",
+    toolset: "social-publisher",
+    access: "write",
+    title: "Set workspace default comments",
+    description: `Replaces the workspace's default comments with this list (at most ${MAX_WORKSPACE_DEFAULT_COMMENTS}); an empty list clears them. New posts to the workspace then get them automatically unless the publish call sends allowPostDefaultComments: false, and every added comment is charged like any other. Existing and scheduled posts keep the comments they already have.`,
+    input: z.object({
+      id: idField(WORKSPACE_ID),
+      version: versionField("the workspace"),
+      comments: z.array(workspaceDefaultCommentField).max(MAX_WORKSPACE_DEFAULT_COMMENTS),
+    }),
+    annotations: { idempotent: true },
+    run: async ({ id, version, comments }, { clients }) => {
+      const saved = await clients.workspaces.setDefaultComments(id, comments, version);
+      return { updated: true, id, __v: saved.__v, comments: saved.comments };
+    },
+    entity: (_result, args) => ({ entityType: "socialWorkspace", entityId: args.id }),
   }),
   defineTool({
     name: "social_account_list",
@@ -310,6 +376,7 @@ export const SOCIAL_PUBLISHER_TOOLS: IToolDefinition[] = [
       facebook: facebookBlock,
       instagram: instagramBlock,
       comments: commentsField,
+      allowPostDefaultComments: allowDefaultCommentsField,
       scheduledAt: scheduledAtField,
       ...labelFields,
     }),
@@ -417,6 +484,7 @@ export const SOCIAL_PUBLISHER_TOOLS: IToolDefinition[] = [
         .optional()
         .describe("X override."),
       comments: commentsField,
+      allowPostDefaultComments: allowDefaultCommentsField,
       scheduledAt: scheduledAtField,
       ...labelFields,
     }),

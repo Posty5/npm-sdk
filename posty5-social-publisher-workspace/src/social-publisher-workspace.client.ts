@@ -10,6 +10,12 @@ import {
   IWorkspaceResponse,
   IWorkspaceForNewPostResponse,
   IUpdateWorkspaceResult,
+  CommentPostType,
+  IDefaultCommentUploadSlot,
+  IResolvedDefaultCommentsResponse,
+  ISetDefaultCommentsResult,
+  IUploadedDefaultCommentImage,
+  IWorkspaceDefaultComment,
 } from "./interfaces";
 
 /**
@@ -153,5 +159,93 @@ export class SocialPublisherWorkspaceClient {
   async delete(id: string, version: number): Promise<void> {
     assertVersion(version);
     await this.http.delete<IDeleteWorkspaceResponse>(`${this.basePath}/${encodeURIComponent(id)}`, { version });
+  }
+
+  /**
+   * The workspace's default comments, in order.
+   * @param id - Workspace ID
+   */
+  async getDefaultComments(id: string): Promise<IWorkspaceDefaultComment[]> {
+    const workspace = await this.get(id);
+    return workspace.defaultComments ?? [];
+  }
+
+  /**
+   * Replace the workspace's default comments (at most 10).
+   *
+   * Send the whole list the workspace should have; an empty list clears it.
+   * Every new post to the workspace then starts with the active defaults for
+   * its post type, unless the create request sends
+   * `allowPostDefaultComments: false`. **Each added comment is charged like any
+   * other comment.**
+   *
+   * @param id - Workspace ID
+   * @param comments - The full list
+   * @param version - The workspace's `__v` as you read it. A stale one throws `ConflictError`.
+   *
+   * @example
+   * ```typescript
+   * const ws = await client.get('workspace-id');
+   * await client.setDefaultComments('workspace-id', [
+   *   { text: 'Full video on our channel 👉', postTypes: ['shortVideo'] },
+   *   { text: 'Thanks for watching!', delayMinutes: 60 },
+   * ], ws.__v);
+   * ```
+   */
+  async setDefaultComments(id: string, comments: IWorkspaceDefaultComment[], version: number): Promise<ISetDefaultCommentsResult> {
+    assertVersion(version);
+    const response = await this.http.put<IWorkspaceDefaultComment[]>(
+      `${this.basePath}/${encodeURIComponent(id)}/default-comments`,
+      { comments },
+      { version },
+    );
+    return { comments: response.result ?? [], __v: response.version as number };
+  }
+
+  /**
+   * Signed upload slots for default-comment images, one per file type.
+   * Uploading is a paid-plan feature; on a lower plan give the default an `imageUrl` instead.
+   * @param id - Workspace ID
+   * @param fileTypes - MIME types: image/jpeg, image/png, image/gif or image/webp
+   */
+  async generateDefaultCommentUploadUrls(id: string, fileTypes: string[]): Promise<IDefaultCommentUploadSlot[]> {
+    const response = await this.http.post<IDefaultCommentUploadSlot[]>(
+      `${this.basePath}/${encodeURIComponent(id)}/default-comments/upload-urls`,
+      { fileTypes },
+    );
+    return response.result ?? [];
+  }
+
+  /**
+   * Upload one image for a default comment: a slot, then the bytes.
+   * Put the result on a default and save it with {@link setDefaultComments}.
+   * @param id - Workspace ID
+   * @param image - The image (File or Blob)
+   */
+  async uploadDefaultCommentImage(id: string, image: File | Blob): Promise<IUploadedDefaultCommentImage> {
+    const contentType = image.type || "image/png";
+    const [slot] = await this.generateDefaultCommentUploadUrls(id, [contentType]);
+    if (!slot?.uploadFileURL) throw new Error("The API did not return an upload slot.");
+    await uploadToR2(slot.uploadFileURL, image, { contentType });
+    return { imageUrl: slot.fileURL, imageStorageKey: slot.bucketFilePath };
+  }
+
+  /**
+   * The default comments a new post of `postType` to this workspace would get
+   * right now: the workspace's own for that type, then the account defaults
+   * marked `applyToWorkspacePosts`. The same rule the create endpoints run.
+   *
+   * To show them to a user and let them edit the list, send the edited list as
+   * the post's `comments` with `allowPostDefaultComments: false`.
+   *
+   * @param id - Workspace ID
+   * @param postType - shortVideo, longVideo, image or text
+   */
+  async resolveDefaultComments(id: string, postType: CommentPostType): Promise<IResolvedDefaultCommentsResponse> {
+    const response = await this.http.get<IResolvedDefaultCommentsResponse>(
+      `${this.basePath}/${encodeURIComponent(id)}/default-comments/resolved`,
+      { params: { postType } },
+    );
+    return response.result ?? { comments: [], warnings: [] };
   }
 }

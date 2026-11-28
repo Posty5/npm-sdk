@@ -1,5 +1,22 @@
 # Changelog
 
+## 5.3.0
+
+### Added
+
+- **`allowPostDefaultComments`** on every create request and publish option (default `true`). The API adds the
+  workspace's defaults for the post type plus account defaults marked `applyToWorkspacePosts` (or, on an account post,
+  that account's defaults) after `comments`. **They are charged like any other comment.** Send `false` to add none.
+  Nothing is added when the plan does not include comments.
+- `ICommentRequest` gains `postToThreads`, `postToTwitter`, `defaultCommentId` and `defaultCommentSource`.
+- `ICreatePostResult.warnings`: defaults dropped because a platform was at its comment ceiling.
+- `MAX_POST_COMMENTS_PER_PLATFORM` (10) and `MAX_POST_COMMENTS_TOTAL` (30). `MAX_POST_COMMENTS` is deprecated and now
+  means the per-platform ceiling.
+
+### Fixed
+
+- `publishShortVideo*` and `publishLongVideo*` forwarded only the single `comment`; `comments` is now sent too.
+
 ## 5.2.0 — Remove from one platform
 
 Additive (minor): an optional argument, no behaviour change for existing calls.

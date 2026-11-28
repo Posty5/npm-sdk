@@ -8,4 +8,14 @@ export interface ICreatePostResult {
   truncatedTargets?: string[];
   /** Connected platforms that cannot take this post type. */
   skippedPlatforms?: string[];
+  /** Default comments left off because a platform (or the post) was at its comment ceiling. */
+  warnings?: IDefaultCommentWarning[];
+}
+
+/** Why some default comments were not added to a post. */
+export interface IDefaultCommentWarning {
+  code: "DEFAULT_COMMENTS_TRUNCATED" | string;
+  /** The platform whose ceiling was hit, or `all` for the post's total ceiling. */
+  platform: string;
+  dropped: number;
 }

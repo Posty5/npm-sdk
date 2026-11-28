@@ -88,7 +88,7 @@ export interface ICreateImagePostToWorkspaceRequest {
    */
   comment?: ICommentRequest;
   /**
-   * Up to {@link MAX_POST_COMMENTS} post-publish comments, in the order they
+   * Up to {@link MAX_POST_COMMENTS_PER_PLATFORM} post-publish comments per platform ({@link MAX_POST_COMMENTS_TOTAL} in all), in the order they
    * post.
    *
    * Each carries its own delay, its own optional image and its own per-platform
@@ -97,6 +97,20 @@ export interface ICreateImagePostToWorkspaceRequest {
    * dropped before it is charged.
    */
   comments?: ICommentRequest[];
+  /**
+   * Add the saved default comments (default: **true**).
+   *
+   * On a workspace post: the workspace's defaults for this post type, plus the
+   * account defaults marked `applyToWorkspacePosts`. On an account post: that
+   * account's defaults. They are added after `comments`, copied onto the post
+   * now, and **charged like any other comment**. Defaults past a platform's
+   * ceiling are dropped and reported in the result's `warnings`.
+   *
+   * Send `false` to add none. When omitted and `comments` already carries a
+   * `defaultCommentId`, none are added either. Nothing is added when the plan
+   * does not include comments.
+   */
+  allowPostDefaultComments?: boolean;
   tag?: string;
   refId?: string;
 }
@@ -124,7 +138,7 @@ export interface ICreateImagePostToAccountRequest {
    */
   comment?: ICommentRequest;
   /**
-   * Up to {@link MAX_POST_COMMENTS} post-publish comments, in the order they
+   * Up to {@link MAX_POST_COMMENTS_PER_PLATFORM} post-publish comments per platform ({@link MAX_POST_COMMENTS_TOTAL} in all), in the order they
    * post.
    *
    * Each carries its own delay, its own optional image and its own per-platform
@@ -133,12 +147,32 @@ export interface ICreateImagePostToAccountRequest {
    * dropped before it is charged.
    */
   comments?: ICommentRequest[];
+  /**
+   * Add the saved default comments (default: **true**).
+   *
+   * On a workspace post: the workspace's defaults for this post type, plus the
+   * account defaults marked `applyToWorkspacePosts`. On an account post: that
+   * account's defaults. They are added after `comments`, copied onto the post
+   * now, and **charged like any other comment**. Defaults past a platform's
+   * ceiling are dropped and reported in the result's `warnings`.
+   *
+   * Send `false` to add none. When omitted and `comments` already carries a
+   * `defaultCommentId`, none are added either. Nothing is added when the plan
+   * does not include comments.
+   */
+  allowPostDefaultComments?: boolean;
   tag?: string;
   refId?: string;
 }
 
-/** At most this many comments may ride on one post. Enforced server-side. */
-export const MAX_POST_COMMENTS = 5;
+/** At most this many comments one post may send to ONE platform. Enforced server-side. */
+export const MAX_POST_COMMENTS_PER_PLATFORM = 10;
+
+/** At most this many comments one post may carry in all. Enforced server-side. */
+export const MAX_POST_COMMENTS_TOTAL = 30;
+
+/** @deprecated Use {@link MAX_POST_COMMENTS_PER_PLATFORM}; it is the per-platform ceiling now. */
+export const MAX_POST_COMMENTS = MAX_POST_COMMENTS_PER_PLATFORM;
 
 /** Longest a comment may be. */
 export const MAX_COMMENT_LENGTH = 2200;
@@ -201,6 +235,18 @@ export interface ICommentRequest {
   postToYoutube?: boolean;
   /** Post the comment on TikTok (default: false — not supported by TikTok). */
   postToTiktok?: boolean;
+  /** Post the comment as a Threads reply (default: true). */
+  postToThreads?: boolean;
+  /** Post the comment as a reply on X (default: true). */
+  postToTwitter?: boolean;
+  /**
+   * Set when this comment was copied from a default comment (for example from
+   * `resolveDefaultComments`). A default already carried this way is not added
+   * a second time.
+   */
+  defaultCommentId?: string;
+  /** Which kind of default `defaultCommentId` names. */
+  defaultCommentSource?: "workspace" | "account";
 }
 
 export interface ICreateSocialPublisherPostRequest {
@@ -223,7 +269,7 @@ export interface ICreateSocialPublisherPostRequest {
    */
   comment?: ICommentRequest;
   /**
-   * Up to {@link MAX_POST_COMMENTS} post-publish comments, in the order they
+   * Up to {@link MAX_POST_COMMENTS_PER_PLATFORM} post-publish comments per platform ({@link MAX_POST_COMMENTS_TOTAL} in all), in the order they
    * post.
    *
    * Each carries its own delay, its own optional image and its own per-platform
@@ -232,6 +278,20 @@ export interface ICreateSocialPublisherPostRequest {
    * dropped before it is charged.
    */
   comments?: ICommentRequest[];
+  /**
+   * Add the saved default comments (default: **true**).
+   *
+   * On a workspace post: the workspace's defaults for this post type, plus the
+   * account defaults marked `applyToWorkspacePosts`. On an account post: that
+   * account's defaults. They are added after `comments`, copied onto the post
+   * now, and **charged like any other comment**. Defaults past a platform's
+   * ceiling are dropped and reported in the result's `warnings`.
+   *
+   * Send `false` to add none. When omitted and `comments` already carries a
+   * `defaultCommentId`, none are added either. Nothing is added when the plan
+   * does not include comments.
+   */
+  allowPostDefaultComments?: boolean;
   /**
    * Tag (optional)
    * Use this field to filter posts by tag.
@@ -266,7 +326,7 @@ export interface ICreateSocialPublisherAccountPostRequest {
    */
   comment?: ICommentRequest;
   /**
-   * Up to {@link MAX_POST_COMMENTS} post-publish comments, in the order they
+   * Up to {@link MAX_POST_COMMENTS_PER_PLATFORM} post-publish comments per platform ({@link MAX_POST_COMMENTS_TOTAL} in all), in the order they
    * post.
    *
    * Each carries its own delay, its own optional image and its own per-platform
@@ -275,6 +335,20 @@ export interface ICreateSocialPublisherAccountPostRequest {
    * dropped before it is charged.
    */
   comments?: ICommentRequest[];
+  /**
+   * Add the saved default comments (default: **true**).
+   *
+   * On a workspace post: the workspace's defaults for this post type, plus the
+   * account defaults marked `applyToWorkspacePosts`. On an account post: that
+   * account's defaults. They are added after `comments`, copied onto the post
+   * now, and **charged like any other comment**. Defaults past a platform's
+   * ceiling are dropped and reported in the result's `warnings`.
+   *
+   * Send `false` to add none. When omitted and `comments` already carries a
+   * `defaultCommentId`, none are added either. Nothing is added when the plan
+   * does not include comments.
+   */
+  allowPostDefaultComments?: boolean;
   /**
    * Tag (optional)
    * Use this field to filter posts by tag.
@@ -307,7 +381,7 @@ export interface IPostSetting {
    */
   comment?: ICommentRequest;
   /**
-   * Up to {@link MAX_POST_COMMENTS} post-publish comments, in the order they
+   * Up to {@link MAX_POST_COMMENTS_PER_PLATFORM} post-publish comments per platform ({@link MAX_POST_COMMENTS_TOTAL} in all), in the order they
    * post.
    *
    * Each carries its own delay, its own optional image and its own per-platform
@@ -316,6 +390,20 @@ export interface IPostSetting {
    * dropped before it is charged.
    */
   comments?: ICommentRequest[];
+  /**
+   * Add the saved default comments (default: **true**).
+   *
+   * On a workspace post: the workspace's defaults for this post type, plus the
+   * account defaults marked `applyToWorkspacePosts`. On an account post: that
+   * account's defaults. They are added after `comments`, copied onto the post
+   * now, and **charged like any other comment**. Defaults past a platform's
+   * ceiling are dropped and reported in the result's `warnings`.
+   *
+   * Send `false` to add none. When omitted and `comments` already carries a
+   * `defaultCommentId`, none are added either. Nothing is added when the plan
+   * does not include comments.
+   */
+  allowPostDefaultComments?: boolean;
   /** Optional caller-supplied tag, persisted on the created post for filtering. */
   tag?: string;
   /** Optional caller-supplied reference ID, persisted on the created post for filtering. */
@@ -340,7 +428,7 @@ export interface IAccountPostSetting {
    */
   comment?: ICommentRequest;
   /**
-   * Up to {@link MAX_POST_COMMENTS} post-publish comments, in the order they
+   * Up to {@link MAX_POST_COMMENTS_PER_PLATFORM} post-publish comments per platform ({@link MAX_POST_COMMENTS_TOTAL} in all), in the order they
    * post.
    *
    * Each carries its own delay, its own optional image and its own per-platform
@@ -349,6 +437,20 @@ export interface IAccountPostSetting {
    * dropped before it is charged.
    */
   comments?: ICommentRequest[];
+  /**
+   * Add the saved default comments (default: **true**).
+   *
+   * On a workspace post: the workspace's defaults for this post type, plus the
+   * account defaults marked `applyToWorkspacePosts`. On an account post: that
+   * account's defaults. They are added after `comments`, copied onto the post
+   * now, and **charged like any other comment**. Defaults past a platform's
+   * ceiling are dropped and reported in the result's `warnings`.
+   *
+   * Send `false` to add none. When omitted and `comments` already carries a
+   * `defaultCommentId`, none are added either. Nothing is added when the plan
+   * does not include comments.
+   */
+  allowPostDefaultComments?: boolean;
   /** Optional caller-supplied tag, persisted on the created post for filtering. */
   tag?: string;
   /** Optional caller-supplied reference ID, persisted on the created post for filtering. */
@@ -445,7 +547,7 @@ export interface IPublishOptions {
    */
   comment?: ICommentRequest;
   /**
-   * Up to {@link MAX_POST_COMMENTS} post-publish comments, in the order they
+   * Up to {@link MAX_POST_COMMENTS_PER_PLATFORM} post-publish comments per platform ({@link MAX_POST_COMMENTS_TOTAL} in all), in the order they
    * post.
    *
    * Each carries its own delay, its own optional image and its own per-platform
@@ -454,6 +556,20 @@ export interface IPublishOptions {
    * dropped before it is charged.
    */
   comments?: ICommentRequest[];
+  /**
+   * Add the saved default comments (default: **true**).
+   *
+   * On a workspace post: the workspace's defaults for this post type, plus the
+   * account defaults marked `applyToWorkspacePosts`. On an account post: that
+   * account's defaults. They are added after `comments`, copied onto the post
+   * now, and **charged like any other comment**. Defaults past a platform's
+   * ceiling are dropped and reported in the result's `warnings`.
+   *
+   * Send `false` to add none. When omitted and `comments` already carries a
+   * `defaultCommentId`, none are added either. Nothing is added when the plan
+   * does not include comments.
+   */
+  allowPostDefaultComments?: boolean;
 }
 
 /**
@@ -533,7 +649,7 @@ export interface IPublishToAccountOptions {
    */
   comment?: ICommentRequest;
   /**
-   * Up to {@link MAX_POST_COMMENTS} post-publish comments, in the order they
+   * Up to {@link MAX_POST_COMMENTS_PER_PLATFORM} post-publish comments per platform ({@link MAX_POST_COMMENTS_TOTAL} in all), in the order they
    * post.
    *
    * Each carries its own delay, its own optional image and its own per-platform
@@ -542,6 +658,20 @@ export interface IPublishToAccountOptions {
    * dropped before it is charged.
    */
   comments?: ICommentRequest[];
+  /**
+   * Add the saved default comments (default: **true**).
+   *
+   * On a workspace post: the workspace's defaults for this post type, plus the
+   * account defaults marked `applyToWorkspacePosts`. On an account post: that
+   * account's defaults. They are added after `comments`, copied onto the post
+   * now, and **charged like any other comment**. Defaults past a platform's
+   * ceiling are dropped and reported in the result's `warnings`.
+   *
+   * Send `false` to add none. When omitted and `comments` already carries a
+   * `defaultCommentId`, none are added either. Nothing is added when the plan
+   * does not include comments.
+   */
+  allowPostDefaultComments?: boolean;
 }
 
 /**
@@ -609,7 +739,7 @@ export interface IQuickPublishBaseOptions {
    */
   comment?: ICommentRequest;
   /**
-   * Up to {@link MAX_POST_COMMENTS} post-publish comments, in the order they
+   * Up to {@link MAX_POST_COMMENTS_PER_PLATFORM} post-publish comments per platform ({@link MAX_POST_COMMENTS_TOTAL} in all), in the order they
    * post.
    *
    * Each carries its own delay, its own optional image and its own per-platform
@@ -618,6 +748,20 @@ export interface IQuickPublishBaseOptions {
    * dropped before it is charged.
    */
   comments?: ICommentRequest[];
+  /**
+   * Add the saved default comments (default: **true**).
+   *
+   * On a workspace post: the workspace's defaults for this post type, plus the
+   * account defaults marked `applyToWorkspacePosts`. On an account post: that
+   * account's defaults. They are added after `comments`, copied onto the post
+   * now, and **charged like any other comment**. Defaults past a platform's
+   * ceiling are dropped and reported in the result's `warnings`.
+   *
+   * Send `false` to add none. When omitted and `comments` already carries a
+   * `defaultCommentId`, none are added either. Nothing is added when the plan
+   * does not include comments.
+   */
+  allowPostDefaultComments?: boolean;
 }
 
 /**
