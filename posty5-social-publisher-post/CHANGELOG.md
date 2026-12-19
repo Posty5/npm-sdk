@@ -1,5 +1,18 @@
 # Changelog
 
+## 5.4.0 — Leave platforms out of a workspace post
+
+Additive (minor): an optional field, no behaviour change for existing calls. Needs the API of 2026-12-19
+(`excludePlatforms` on workspace posts); an older API rejects the unknown field only when it is sent.
+
+### Added
+
+- `excludePlatforms?: ExcludablePlatform[]` on `IPublishOptions` (short and long video to a workspace),
+  `ICreateSocialPublisherPostRequest`, `IPostSetting`, `ICreateImagePostToWorkspaceRequest` and
+  `ICreateTextPostToWorkspaceRequest`. The listed connected platforms are not published to, need no config block and
+  are not charged. Omitted or empty: every connected platform. The API refuses the post when nothing is left.
+- `SOCIAL_PUBLISHER_POST_FEATURES.excludePlatforms` (`true`), for callers that must detect the installed SDK.
+
 ## 5.3.0
 
 ### Added
