@@ -1,3 +1,6 @@
+/** A platform a workspace post can leave out (`excludePlatforms`). */
+export type ExcludablePlatform = 'youtube' | 'tiktok' | 'facebook' | 'instagram' | 'threads' | 'twitter';
+
 import { SocialPublisherPostScheduleType, SocialPublisherPostSourceType, SocialPublisherPostType } from "../../types/type";
 
 export interface IYouTubeConfig {
@@ -66,6 +69,12 @@ export interface IImageMediaRequest {
  * YouTube community posts are always reported as `notSupported`.
  */
 export interface ICreateImagePostToWorkspaceRequest {
+  /**
+   * Connected platforms of the workspace to leave out of this post (API ≥ 2026-12-19).
+   * An excluded platform needs no config block, is not published to and is not charged.
+   * Omitted or empty: every connected platform, as before. Refused when nothing is left.
+   */
+  excludePlatforms?: ExcludablePlatform[];
   /** Workspace ID. */
   workspaceId: string;
   image: IImageMediaRequest;
@@ -250,6 +259,12 @@ export interface ICommentRequest {
 }
 
 export interface ICreateSocialPublisherPostRequest {
+  /**
+   * Connected platforms of the workspace to leave out of this post (API ≥ 2026-12-19).
+   * An excluded platform needs no config block, is not published to and is not charged.
+   * Omitted or empty: every connected platform, as before. Refused when nothing is left.
+   */
+  excludePlatforms?: ExcludablePlatform[];
   /** Workspace ID */
   workspaceId: string;
   source: SocialPublisherPostSourceType;
@@ -364,6 +379,12 @@ export interface ICreateSocialPublisherAccountPostRequest {
 }
 
 export interface IPostSetting {
+  /**
+   * Connected platforms of the workspace to leave out of this post (API ≥ 2026-12-19).
+   * An excluded platform needs no config block, is not published to and is not charged.
+   * Omitted or empty: every connected platform, as before. Refused when nothing is left.
+   */
+  excludePlatforms?: ExcludablePlatform[];
   /** Workspace ID */
   workspaceId: string;
   youtube?: IYouTubeConfig;
@@ -474,6 +495,12 @@ export interface IGenerateUploadUrlsRequest {
  * This provides a more user-friendly API compared to the detailed IPostSetting
  */
 export interface IPublishOptions {
+  /**
+   * Connected platforms of the workspace to leave out of this post (API ≥ 2026-12-19).
+   * An excluded platform needs no config block, is not published to and is not charged.
+   * Omitted or empty: every connected platform, as before. Refused when nothing is left.
+   */
+  excludePlatforms?: ExcludablePlatform[];
   /**
    * Workspace ID (required)
    */

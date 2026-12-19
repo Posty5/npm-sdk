@@ -1,3 +1,4 @@
+import type { ExcludablePlatform } from './index';
 import type { ICommentRequest, IImageMediaRequest, IScheduleConfig } from "./index";
 
 /** Facebook's override for a text post. Without it the shared caption is used. */
@@ -65,6 +66,8 @@ export interface ICreateTextPostBase {
 /** A text post to every text-capable account in a workspace. */
 export interface ICreateTextPostToWorkspaceRequest extends ICreateTextPostBase {
   workspaceId: string;
+  /** Connected platforms to leave out of this post (API ≥ 2026-12-19); omitted = all. */
+  excludePlatforms?: ExcludablePlatform[];
 }
 
 /** A text post to one account. */

@@ -518,6 +518,7 @@ export class SocialPublisherPostClient {
       comment: options.comment,
       comments: options.comments,
       allowPostDefaultComments: options.allowPostDefaultComments,
+      ...(options.excludePlatforms?.length ? { excludePlatforms: options.excludePlatforms } : {}),
     };
 
     // Auto-detect video source type
@@ -706,6 +707,7 @@ export class SocialPublisherPostClient {
       comment: options.comment,
       comments: options.comments,
       allowPostDefaultComments: options.allowPostDefaultComments,
+      ...(options.excludePlatforms?.length ? { excludePlatforms: options.excludePlatforms } : {}),
     };
 
     const target = isFile ? "by-file" : "by-url";
