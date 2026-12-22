@@ -1,5 +1,31 @@
 # Changelog
 
+## 5.5.0 — Threads and X on video posts
+
+Additive (minor): optional fields, no behaviour change for existing calls. The API already takes these blocks on
+video posts (workspace and account, short and long).
+
+### Added
+
+- `threads?: IThreadsVideoConfig` (`text` ≤ 500 characters, `reply_control`, `topic_tag`) and
+  `twitter?: ITwitterVideoConfig` (`text` ≤ 280 weighted characters, `reply_settings`, `quote_tweet_id`) on
+  `IPublishOptions`, `IPublishToAccountOptions`, `IPostSetting`, `IAccountPostSetting`,
+  `ICreateSocialPublisherPostRequest` and `ICreateSocialPublisherAccountPostRequest`.
+- `SOCIAL_PUBLISHER_POST_FEATURES.shortVideoTextPlatforms` (`true`).
+
+### Fixed
+
+- `publishShortVideoToWorkspace`, `publishShortVideoToAccount`, `publishLongVideoToWorkspace` and
+  `publishLongVideoToAccount` dropped `threads` and `twitter`; they are now forwarded. Before, a workspace with a
+  Threads account got a block built from the first caption, and the whole post was refused when that caption was
+  longer than 500 characters.
+- Their "at least one platform configuration" check now counts `threads` and `twitter`.
+
+### Notes
+
+- X takes videos of at most 140 seconds and Threads 300; a short video over that fails on that platform at publish
+  time (the other platforms still publish). Use `excludePlatforms` to leave it out.
+
 ## 5.4.0 — Leave platforms out of a workspace post
 
 Additive (minor): an optional field, no behaviour change for existing calls. Needs the API of 2026-12-19
