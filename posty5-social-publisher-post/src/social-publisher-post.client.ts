@@ -492,8 +492,8 @@ export class SocialPublisherPostClient {
     if (!options.video) {
       throw new Error("video is required");
     }
-    if (!options.youtube && !options.tiktok && !options.facebook && !options.instagram) {
-      throw new Error("Provide at least one platform configuration (youtube / tiktok / facebook / instagram)");
+    if (!options.youtube && !options.tiktok && !options.facebook && !options.instagram && !options.threads && !options.twitter) {
+      throw new Error("Provide at least one platform configuration (youtube / tiktok / facebook / instagram / threads / twitter)");
     }
 
     // Build IPostSetting from simplified options.
@@ -506,6 +506,8 @@ export class SocialPublisherPostClient {
       tiktok: options.tiktok,
       facebook: options.facebook,
       instagram: options.instagram,
+      ...(options.threads ? { threads: options.threads } : {}),
+      ...(options.twitter ? { twitter: options.twitter } : {}),
       schedule: options.schedule
         ? {
             type: options.schedule === "now" ? "now" : "schedule",
@@ -553,8 +555,8 @@ export class SocialPublisherPostClient {
     if (!options.video) {
       throw new Error("video is required");
     }
-    if (!options.youtube && !options.tiktok && !options.facebook && !options.instagram) {
-      throw new Error("Provide the platform configuration matching the account (youtube / tiktok / facebook / instagram)");
+    if (!options.youtube && !options.tiktok && !options.facebook && !options.instagram && !options.threads && !options.twitter) {
+      throw new Error("Provide the platform configuration matching the account (youtube / tiktok / facebook / instagram / threads / twitter)");
     }
 
     // Auto-detect video source type
@@ -569,6 +571,8 @@ export class SocialPublisherPostClient {
       tiktok: options.tiktok,
       facebook: options.facebook,
       instagram: options.instagram,
+      ...(options.threads ? { threads: options.threads } : {}),
+      ...(options.twitter ? { twitter: options.twitter } : {}),
       schedule: options.schedule
         ? {
             type: options.schedule === "now" ? "now" : "schedule",
@@ -671,8 +675,8 @@ export class SocialPublisherPostClient {
     if (!options.video) {
       throw new Error("video is required");
     }
-    if (!options.youtube && !options.tiktok && !options.facebook && !options.instagram) {
-      throw new Error("Provide at least one platform configuration (youtube / tiktok / facebook / instagram)");
+    if (!options.youtube && !options.tiktok && !options.facebook && !options.instagram && !options.threads && !options.twitter) {
+      throw new Error("Provide at least one platform configuration (youtube / tiktok / facebook / instagram / threads / twitter)");
     }
 
     const isFile = this.detectVideoSource(options.video) === "file";
@@ -698,6 +702,8 @@ export class SocialPublisherPostClient {
       tiktok: options.tiktok,
       facebook: options.facebook,
       instagram: options.instagram,
+      ...(options.threads ? { threads: options.threads } : {}),
+      ...(options.twitter ? { twitter: options.twitter } : {}),
       schedule: this.buildSchedule(options.schedule),
       source: isFile ? "video-file" : "video-url",
       videoURL,
@@ -734,8 +740,8 @@ export class SocialPublisherPostClient {
     if (!options.video) {
       throw new Error("video is required");
     }
-    if (!options.youtube && !options.tiktok && !options.facebook && !options.instagram) {
-      throw new Error("Provide the platform configuration matching the account (youtube / tiktok / facebook / instagram)");
+    if (!options.youtube && !options.tiktok && !options.facebook && !options.instagram && !options.threads && !options.twitter) {
+      throw new Error("Provide the platform configuration matching the account (youtube / tiktok / facebook / instagram / threads / twitter)");
     }
 
     const isFile = this.detectVideoSource(options.video) === "file";
@@ -761,6 +767,8 @@ export class SocialPublisherPostClient {
       tiktok: options.tiktok,
       facebook: options.facebook,
       instagram: options.instagram,
+      ...(options.threads ? { threads: options.threads } : {}),
+      ...(options.twitter ? { twitter: options.twitter } : {}),
       schedule: this.buildSchedule(options.schedule),
       source: isFile ? "video-file" : "video-url",
       videoURL,

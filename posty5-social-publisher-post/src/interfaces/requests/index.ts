@@ -33,6 +33,31 @@ export interface IInstagramConfig {
   is_published_to_both_feed_and_story?: boolean;
 }
 
+/**
+ * Threads' block on a video post (5.5.0). `text` is the post, at most 500 characters. When a
+ * workspace with a Threads account gets no block, the API builds one from the first caption and
+ * refuses the whole post if that is longer than 500 — send your own to stay in control.
+ */
+export interface IThreadsVideoConfig {
+  text: string;
+  reply_control?: "everyone" | "accounts_you_follow" | "mentioned_only" | "parent_post_author_only" | "followers_only";
+  /** The ONE topic Threads links (letters, digits, `_`; at most 50). */
+  topic_tag?: string;
+}
+
+/**
+ * X's block on a video post (5.5.0). `text` is at most 280 WEIGHTED characters (a link counts
+ * 23, most CJK and emoji 2); an explicit block that is longer is refused, never cut. Without a
+ * block the API cuts the first caption to fit and reports it. X needs the Pro plan or higher;
+ * below it the X target is dropped and reported, the rest of the post goes out. No poll on a video.
+ */
+export interface ITwitterVideoConfig {
+  text: string;
+  reply_settings?: "everyone" | "mentionedUsers" | "following";
+  /** An X post id or x.com / twitter.com post link to quote. */
+  quote_tweet_id?: string;
+}
+
 export interface IScheduleConfig {
   type: SocialPublisherPostScheduleType;
   scheduledAt?: Date;
@@ -272,6 +297,10 @@ export interface ICreateSocialPublisherPostRequest {
   tiktok?: ITikTokConfig;
   facebook?: IFacebookPageConfig;
   instagram?: IInstagramConfig;
+  /** Threads block (5.5.0); see {@link IThreadsVideoConfig}. */
+  threads?: IThreadsVideoConfig;
+  /** X block (5.5.0); see {@link ITwitterVideoConfig}. */
+  twitter?: ITwitterVideoConfig;
   videoURL?: string;
   thumbURL?: string;
   schedule?: IScheduleConfig;
@@ -329,6 +358,10 @@ export interface ICreateSocialPublisherAccountPostRequest {
   tiktok?: ITikTokConfig;
   facebook?: IFacebookPageConfig;
   instagram?: IInstagramConfig;
+  /** Threads block (5.5.0); required by the API when the account is a Threads account. */
+  threads?: IThreadsVideoConfig;
+  /** X block (5.5.0); required by the API when the account is an X account. */
+  twitter?: ITwitterVideoConfig;
   videoURL?: string;
   thumbURL?: string;
   schedule?: IScheduleConfig;
@@ -391,6 +424,10 @@ export interface IPostSetting {
   tiktok?: ITikTokConfig;
   facebook?: IFacebookPageConfig;
   instagram?: IInstagramConfig;
+  /** Threads block (5.5.0); see {@link IThreadsVideoConfig}. */
+  threads?: IThreadsVideoConfig;
+  /** X block (5.5.0); see {@link ITwitterVideoConfig}. */
+  twitter?: ITwitterVideoConfig;
   schedule?: IScheduleConfig;
   source: SocialPublisherPostSourceType;
   /**
@@ -438,6 +475,10 @@ export interface IAccountPostSetting {
   tiktok?: ITikTokConfig;
   facebook?: IFacebookPageConfig;
   instagram?: IInstagramConfig;
+  /** Threads block (5.5.0); required by the API when the account is a Threads account. */
+  threads?: IThreadsVideoConfig;
+  /** X block (5.5.0); required by the API when the account is an X account. */
+  twitter?: ITwitterVideoConfig;
   schedule?: IScheduleConfig;
   source: SocialPublisherPostSourceType;
   /**
@@ -547,6 +588,10 @@ export interface IPublishOptions {
    * Required if the workspace has an Instagram account connected.
    */
   instagram?: IInstagramConfig;
+  /** Threads block (5.5.0); see {@link IThreadsVideoConfig}. */
+  threads?: IThreadsVideoConfig;
+  /** X block (5.5.0); see {@link ITwitterVideoConfig}. */
+  twitter?: ITwitterVideoConfig;
 
   /**
    * Optional scheduling
@@ -649,6 +694,10 @@ export interface IPublishToAccountOptions {
    * Required if the workspace has an Instagram account connected.
    */
   instagram?: IInstagramConfig;
+  /** Threads block (5.5.0); required by the API when the account is a Threads account. */
+  threads?: IThreadsVideoConfig;
+  /** X block (5.5.0); required by the API when the account is an X account. */
+  twitter?: ITwitterVideoConfig;
 
   /**
    * Optional scheduling
