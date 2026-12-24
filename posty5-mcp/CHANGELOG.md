@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.0
+
+### Added
+
+- `isEnableLandingPage` and `landingPageMode` on `short_link_create` and `short_link_update`: go straight to the
+  destination, show a confirmation page, or show a short page that measures the visit and forwards by itself.
+- Needs `@posty5/short-link` 5.2.0.
+
 ## Unreleased
 
 ### Added

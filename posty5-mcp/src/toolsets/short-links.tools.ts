@@ -2,7 +2,7 @@ import { z } from "zod";
 import { MCP_BULK_MAX_ROWS } from "../config/limits.config";
 import { CREATE_SHORT_LINK_FEATURE_PATH } from "../config/link-costs.config";
 import { LINK_CLOCK_PATTERN, LINK_RULE_ID_PATTERN, LINK_UTM_VALUE_PATTERN, SHORT_LINK_CONTROLS_LIMITS as L } from "../config/short-link-controls-limits.config";
-import { LINK_CAMPAIGN_COLORS, LINK_DEVICE_TYPES, LINK_OS_FAMILIES, LINK_PIXEL_PROVIDERS, SHORT_LINK_STATUSES } from "../config/short-links-enums.config";
+import { LINK_CAMPAIGN_COLORS, LINK_DEVICE_TYPES, LINK_LANDING_PAGE_MODES, LINK_OS_FAMILIES, LINK_PIXEL_PROVIDERS, SHORT_LINK_STATUSES } from "../config/short-links-enums.config";
 import { dateField } from "../core/date-field.helper";
 import { defineTool, idField, pageFields, pickPage, versionField, withoutPaging } from "../core/define-tool.helper";
 import { batchIdempotencyKey, describeBatch, unwrapBulkError } from "../core/link-bulk.helper";
@@ -18,7 +18,7 @@ const pageInfoField = z
     description: z.string().optional(),
   })
   .optional()
-  .describe("Title and description shown on the link's landing page.");
+  .describe("Title and description of the confirmation page and of link previews. An empty one uses the destination page's own.");
 
 const CAMPAIGN_ID = "The campaign's _id, from short_link_campaign_list.";
 
@@ -145,6 +145,11 @@ const editableFields = {
   ...ruleSections,
   templateId: z.string().optional().describe("QR code template id, from qr_code_list_templates."),
   isEnableMonetization: z.boolean().optional(),
+  isEnableLandingPage: z.boolean().optional().describe("true shows visitors a page before the destination (landingPageMode picks which); false sends them straight there. A new link defaults to false."),
+  landingPageMode: z
+    .enum(LINK_LANDING_PAGE_MODES)
+    .optional()
+    .describe('Used while isEnableLandingPage is true. "confirm" (default): the destination, pageInfo and a Continue button. "auto": a short page that loads the owner\'s Google Analytics and pixels, then forwards by itself; pick it to measure visits.'),
   pageInfo: pageInfoField,
 };
 
