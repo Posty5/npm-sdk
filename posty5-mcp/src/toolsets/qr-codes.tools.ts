@@ -24,7 +24,9 @@ import { LINK_ANALYTICS_CAVEATS, linkAnalyticsInput, toLinkAnalyticsArgs } from 
 import { dateField } from "../core/date-field.helper";
 import { defineTool, idField, pageFields, pickPage, requireExactlyOne, requireFields, versionField, withoutPaging } from "../core/define-tool.helper";
 import { checkQrPrintSize, toQrRenderResult, withPngFallbackHint } from "../core/qr-render.helper";
-import { checkQrCodeAccess, checkQrSocialProfiles, createQrCode, resolveQrCodeMode, toQrBulkRow, updateQrCode } from "../core/qr-codes.helper";
+import { checkQrCodeAccess, checkQrCodePixels, checkQrSocialProfiles, createQrCode, resolveQrCodeMode, toQrBulkRow, updateQrCode } from "../core/qr-codes.helper";
+import { LINK_PIXEL_PROVIDERS } from "../config/short-links-enums.config";
+import { SHORT_LINK_CONTROLS_LIMITS as L } from "../config/short-link-controls-limits.config";
 import type { IToolDefinition } from "../interfaces/tool.interface";
 
 const QR_CODE_ID = "The QR code's _id, from qr_code_list.";
@@ -171,6 +173,21 @@ const accessField = z
     "Scan rules, dynamic codes only (not Wi-Fi, not static). The object replaces any stored rules whole; null (or all fields empty) clears them; left out keeps them. May be refused by the user's plan.",
   );
 
+const pixelFields = {
+  pixels: z
+    .array(z.object({ provider: z.enum(LINK_PIXEL_PROVIDERS), id: z.string().min(1).describe("The pixel / tag id from the provider.") }))
+    .max(L.MAX_PIXELS)
+    .nullable()
+    .optional()
+    .describe(
+      `Retargeting pixels fired when a dynamic code is scanned (not static, not Wi-Fi), one per provider, at most ${L.MAX_PIXELS}. The first time pixels are set, pixelsConsentAcknowledged must be true. null or [] clears; left out keeps them. May be refused by the user's plan.`,
+    ),
+  pixelsConsentAcknowledged: z
+    .boolean()
+    .optional()
+    .describe("Set true only after asking the user, and only when the user confirms they have a lawful basis to track visitors (e.g. a cookie consent). Required the first time pixels are set. Never set it on your own."),
+};
+
 export const QR_CODE_TOOLS: IToolDefinition[] = [
   defineTool({
     name: "qr_code_list",
@@ -289,7 +306,7 @@ export const QR_CODE_TOOLS: IToolDefinition[] = [
       "Dynamic codes (the default) point to a Posty5 link, so their target can be changed later with qr_code_update. " +
       "Wi-Fi codes are always static; vcard defaults to static; appStore and file are always dynamic. " +
       "Switching mode later changes the image. " +
-      "Optional access sets scan rules (start, end, visit limit, fallback URL) on a dynamic code; it may be refused by the user's plan.",
+      "Optional access sets scan rules (start, end, visit limit, fallback URL) on a dynamic code, and optional pixels fires ad-platform pixels when it is scanned; both may be refused by the user's plan.",
     input: z.object({
       ...targetFields,
       templateId: idField("The template that styles the QR code: an _id from qr_code_list_templates."),
@@ -300,14 +317,16 @@ export const QR_CODE_TOOLS: IToolDefinition[] = [
         .optional()
         .describe('"dynamic" (default): the image encodes a Posty5 link, so the target can change later without reprinting. "static": the image encodes the content itself. type "wifi" is always static, "vcard" defaults to static, "appStore" and "file" are always dynamic.'),
       access: accessField,
+      ...pixelFields,
     }),
     run: (args, { clients }) => {
       requireFields(args, QR_CODE_REQUIRED_FIELDS[args.type], `type "${args.type}"`);
       const mode = resolveQrCodeMode(args, args.mode, true);
       checkQrCodeAccess(args, mode, args.access);
+      checkQrCodePixels(args, mode, args.pixels);
       checkQrSocialProfiles(args, mode);
-      const { name, templateId, refId, tag, customLandingId, access } = args;
-      return createQrCode(clients.qrCodes, { name, templateId, refId, tag, customLandingId, mode, ...(access !== undefined ? { access } : {}) }, args);
+      const { name, templateId, refId, tag, customLandingId, access, pixels, pixelsConsentAcknowledged } = args;
+      return createQrCode(clients.qrCodes, { name, templateId, refId, tag, customLandingId, mode, ...(access !== undefined ? { access } : {}), ...(pixels !== undefined ? { pixels, pixelsConsentAcknowledged } : {}) }, args);
     },
     entity: (result) => ({ entityType: "qrCode", entityId: result?._id }),
   }),
@@ -382,7 +401,7 @@ export const QR_CODE_TOOLS: IToolDefinition[] = [
     description:
       "Replaces a QR code's target: give its type (the current one is qrCodeTarget.type in qr_code_get, and it may change) and every field of that type. name, templateId, refId and tag left out keep their current value. Its landing page and image URLs never change. " +
       "mode left out keeps the current mode; changing mode changes the printed image (the old printed code still works). " +
-      "access left out keeps the scan rules; an object replaces them; null clears them. It may be refused by the user's plan.",
+      "access left out keeps the scan rules; an object replaces them; null clears them. pixels work the same way. Both may be refused by the user's plan.",
     input: z.object({
       id: idField(QR_CODE_ID),
       version: versionField("the QR code"),
@@ -391,6 +410,7 @@ export const QR_CODE_TOOLS: IToolDefinition[] = [
       ...labelFields,
       mode: z.enum(QR_CODE_MODES).optional().describe('Leave out to keep the current mode. "dynamic" or "static" switches it, which changes the image. type "wifi" cannot be dynamic; "appStore" and "file" cannot be static.'),
       access: accessField,
+      ...pixelFields,
     }),
     annotations: { idempotent: true },
     run: async (args, { clients }) => {
@@ -398,9 +418,10 @@ export const QR_CODE_TOOLS: IToolDefinition[] = [
       if (args.type === "file" && args.fileBase64) requireFields(args, ["mimeType"], 'type "file" with fileBase64');
       const mode = resolveQrCodeMode(args, args.mode, false);
       checkQrCodeAccess(args, mode, args.access);
+      checkQrCodePixels(args, mode, args.pixels);
       checkQrSocialProfiles(args, mode);
       const current = await clients.qrCodes.get(args.id);
-      const base = { name: args.name ?? current.name, templateId: args.templateId ?? current.templateId ?? "", refId: args.refId, tag: args.tag, mode, ...(args.access !== undefined ? { access: args.access } : {}) };
+      const base = { name: args.name ?? current.name, templateId: args.templateId ?? current.templateId ?? "", refId: args.refId, tag: args.tag, mode, ...(args.access !== undefined ? { access: args.access } : {}), ...(args.pixels !== undefined ? { pixels: args.pixels, pixelsConsentAcknowledged: args.pixelsConsentAcknowledged } : {}) };
       return updateQrCode(clients.qrCodes, args.id, base, args, args.version);
     },
     entity: (_result, args) => ({ entityType: "qrCode", entityId: args.id }),

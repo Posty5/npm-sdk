@@ -87,6 +87,15 @@ export interface IQRCodeAccess {
   fallbackUrl?: string | null;
 }
 
+/** Ad platforms whose pixel a dynamic code can fire. */
+export type QRCodePixelProvider = "meta" | "googleAds" | "tiktok" | "linkedin" | "x" | "pinterest";
+
+/** One retargeting pixel. The API checks the id against its provider's format. */
+export interface IQRCodePixel {
+  provider: QRCodePixelProvider;
+  id: string;
+}
+
 /** Scan rules as the API returns them: each value set or `null`. */
 export interface IQRCodeAccessResponse {
   activeFrom: string | null;

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `pixels` and `pixelsConsentAcknowledged` on `qr_code_create` and `qr_code_update` (dynamic codes only, plan-gated).
+  Needs the next `@posty5/qr-code` release.
+
 ## 2.2.0
 
 ### Added

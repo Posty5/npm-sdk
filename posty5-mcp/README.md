@@ -153,7 +153,9 @@ image encodes the code's Posty5 link, so `qr_code_update` can change the
 target later without reprinting. Wi-Fi codes are always static. Left out on
 `qr_code_update`, `mode` keeps the stored mode. Dynamic codes take optional
 scan rules in `access` (`activeFrom`, `expiresAt`, `maxVisits`,
-`fallbackUrl`; `null` clears them, Starter plan or above). `qr_code_list`
+`fallbackUrl`; `null` clears them, Starter plan or above) and retargeting
+`pixels` with `pixelsConsentAcknowledged` (Pro plan or above; the
+acknowledgement is for the user to confirm, not the model). `qr_code_list`
 filters by `mode`.
 
 ### QR content types

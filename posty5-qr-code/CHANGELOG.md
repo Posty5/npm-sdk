@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — Retargeting pixels
+
+### Added
+
+- `pixels` and `pixelsConsentAcknowledged` on every create / update request
+  except Wi-Fi (dynamic codes only, Pro plan or above), and `pixels` /
+  `pixelsAcknowledgedAt` on `get()`. Types `IQRCodePixel`, `QRCodePixelProvider`.
+  Needs the API release with QR code pixels.
+
 ## 5.2.0 — List date filters
 
 Additive (minor): optional fields only, no behaviour change for existing

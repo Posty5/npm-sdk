@@ -1,6 +1,7 @@
 import { IPaginationParams } from "@posty5/core";
 import {
   IQRCodeAccess,
+  IQRCodePixel,
   QRCodeMode,
   QrCodeFileMimeType,
   QrCodeReviewPlatform,
@@ -355,10 +356,18 @@ export interface IQRCodeRequest {
    * them whole, `null` (or an all-empty object) clears them.
    */
   access?: IQRCodeAccess | null;
+  /**
+   * Retargeting pixels fired on a scan (dynamic codes only; Pro plan or above):
+   * at most 5, one per provider. On update: omitted keeps the stored pixels,
+   * `null` or `[]` removes them.
+   */
+  pixels?: IQRCodePixel[] | null;
+  /** Must be `true` when pixels are first set: you attest a lawful basis for tracking your visitors. */
+  pixelsConsentAcknowledged?: boolean;
 }
 
-/** Request fields for a Wi-Fi code: Wi-Fi codes are always static, so they take no scan rules either. */
-export type IQRCodeStaticOnlyRequest<T extends IQRCodeRequest> = Omit<T, "mode" | "access"> & {
+/** Request fields for a Wi-Fi code: Wi-Fi codes are always static, so they take no scan rules or pixels either. */
+export type IQRCodeStaticOnlyRequest<T extends IQRCodeRequest> = Omit<T, "mode" | "access" | "pixels" | "pixelsConsentAcknowledged"> & {
   /** Wi-Fi codes cannot be dynamic; only `"static"` is accepted. */
   mode?: "static";
 };

@@ -157,6 +157,27 @@ await qrCodeClient.updateURL(qr._id, {
 // an access object replaces them whole).
 ```
 
+### Retargeting pixels
+
+A dynamic code can fire up to five ad-platform pixels (`meta`, `googleAds`,
+`tiktok`, `linkedin`, `x`, `pinterest`; one each) when it is scanned. Pro plan
+or above. A static code is refused with a 400: its image opens the content
+without reaching Posty5. Pixels do not fire for visitors in the EU, the UK and
+Switzerland, or for browsers that send Global Privacy Control.
+
+```typescript
+await qrCodeClient.createURL({
+  name: 'Menu',
+  templateId: 'template_123',
+  mode: 'dynamic',
+  url: { url: 'https://example.com/menu' },
+  pixels: [{ provider: 'meta', id: '1234567890' }],
+  pixelsConsentAcknowledged: true, // you have a lawful basis to track visitors
+});
+
+// Remove them: pixels: null (an update without pixels keeps the stored ones).
+```
+
 ## 🧩 Content types (4.7.0)
 
 Five more content types, each with a `create<Type>` / `update<Type>` pair. The
