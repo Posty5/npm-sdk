@@ -140,7 +140,7 @@ const editableFields = {
     .nullable()
     .optional()
     .describe(`Up to ${L.MAX_TAGS} tags (unique ignoring case) for grouping links; the list replaces the stored one; null or [] removes them. Existing tags: short_link_list_tags. (The old single "tag" field is deprecated; use tags.)`),
-  campaignId: z.string().nullable().optional().describe(`The campaign the link belongs to: ${CAMPAIGN_ID} "" or null detaches. Campaigns are plan-gated.`),
+  campaignId: z.string().nullable().optional().describe(`The campaign the link belongs to: ${CAMPAIGN_ID} "" or null detaches. Adding a link to a campaign is plan-gated.`),
   health: z.object({ enabled: z.boolean() }).optional().describe("Destination health monitoring on or off; results appear in short_link_get under health. The health monitor is plan-gated."),
   ...ruleSections,
   templateId: z.string().optional().describe("QR code template id, from qr_code_list_templates."),
@@ -355,7 +355,7 @@ export const SHORT_LINK_TOOLS: IToolDefinition[] = [
     toolset: "short-links",
     access: "write",
     title: "Create a link campaign",
-    description: "Creates a link campaign. Attach links with short_link_create / short_link_update campaignId. Names are unique per account. Campaigns are plan-gated.",
+    description: "Creates a link campaign. Attach links with short_link_create / short_link_update campaignId. Names are unique per account. Open on every plan; adding links is plan-gated.",
     input: z.object({ name: z.string().trim().min(1).max(L.CAMPAIGN_NAME_MAX_LENGTH), ...campaignFields }),
     run: (args, { clients }) => clients.linkCampaigns.create(args),
     entity: (result) => ({ entityType: "linkCampaign", entityId: result?._id }),
@@ -365,7 +365,7 @@ export const SHORT_LINK_TOOLS: IToolDefinition[] = [
     toolset: "short-links",
     access: "write",
     title: "Update a link campaign",
-    description: "Changes a link campaign. Fields left out keep their value. Campaigns are plan-gated.",
+    description: "Changes a link campaign. Fields left out keep their value. Open on every plan.",
     input: z.object({ id: idField(CAMPAIGN_ID), version: versionField("the campaign"), name: z.string().trim().min(1).max(L.CAMPAIGN_NAME_MAX_LENGTH).optional(), ...campaignFields }),
     annotations: { idempotent: true },
     run: ({ id, version, ...changes }, { clients }) => clients.linkCampaigns.update(id, changes, version),

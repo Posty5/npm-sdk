@@ -155,7 +155,7 @@ await client.setRules(id, {
 ```
 
 Plan-gated fields (`urlShortener.utmBuilder`, `urlShortener.retargetingPixels`,
-`urlShortener.campaigns`, `healthMonitor`, …) answer 403 as `AuthorizationError`
+`urlShortener.campaigns` for a link's `campaignId`, `healthMonitor`, …) answer 403 as `AuthorizationError`
 on a plan without them.
 
 ### Tags and campaigns
