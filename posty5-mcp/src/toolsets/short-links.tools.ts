@@ -2,7 +2,7 @@ import { z } from "zod";
 import { MCP_BULK_MAX_ROWS } from "../config/limits.config";
 import { CREATE_SHORT_LINK_FEATURE_PATH } from "../config/link-costs.config";
 import { LINK_CLOCK_PATTERN, LINK_RULE_ID_PATTERN, LINK_UTM_VALUE_PATTERN, SHORT_LINK_CONTROLS_LIMITS as L } from "../config/short-link-controls-limits.config";
-import { LINK_CAMPAIGN_COLORS, LINK_DEVICE_TYPES, LINK_LANDING_PAGE_MODES, LINK_OS_FAMILIES, LINK_PIXEL_PROVIDERS, SHORT_LINK_STATUSES } from "../config/short-links-enums.config";
+import { LINK_CAMPAIGN_COLORS, LINK_DEVICE_TYPES, LINK_LANDING_PAGE_MODES, LINK_OS_FAMILIES, LINK_PIXEL_PROVIDERS, LINK_PIXELS_MODES, SHORT_LINK_STATUSES } from "../config/short-links-enums.config";
 import { dateField } from "../core/date-field.helper";
 import { defineTool, idField, pageFields, pickPage, versionField, withoutPaging } from "../core/define-tool.helper";
 import { batchIdempotencyKey, describeBatch, unwrapBulkError } from "../core/link-bulk.helper";
@@ -110,6 +110,11 @@ const pixelsConsentField = z
   .optional()
   .describe("Set true only after asking the user, and only when the user confirms they have a lawful basis to track visitors (e.g. a cookie consent). Required the first time pixels are set. Never set it on your own.");
 
+const pixelsModeField = z
+  .enum(LINK_PIXELS_MODES)
+  .optional()
+  .describe('Whose pixels the link uses. "account": the ones the user set in account settings, only on a page the link opens. "own": the pixels given here. "none": no pixel. Left out: "own" when the link has pixels, otherwise "account".');
+
 const ruleSections = {
   access: accessField,
   routing: routingField,
@@ -117,6 +122,7 @@ const ruleSections = {
   utm: utmField,
   pixels: pixelsField,
   pixelsConsentAcknowledged: pixelsConsentField,
+  pixelsMode: pixelsModeField,
 };
 
 const utmInput = z

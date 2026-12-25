@@ -12,6 +12,10 @@ Additive (minor). Needs the API release with the redirect mode
   while `isEnableLandingPage` is true: `confirm` (the default, as before) waits
   for Continue; `auto` loads the owner's Google Analytics and pixels, then
   forwards by itself. An update that omits it keeps the stored mode.
+- `pixelsMode` (`"account"` | `"own"` | `"none"`) on `create()`, `update()`,
+  `setRules()` and `get()`, with the `LinkPixelsMode` type: use the pixels of the
+  account settings, the link's own, or none. Account pixels load only on a page
+  the link opens. Needs the API release with account tracking.
 
 ### Changed
 

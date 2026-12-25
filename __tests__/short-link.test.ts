@@ -208,9 +208,10 @@ describe("Short Link SDK — short link controls payloads (offline)", () => {
       utm: { source: "news", medium: "email" },
       pixels: [{ provider: "meta", id: "1234567890" }],
       pixelsConsentAcknowledged: true,
+      pixelsMode: "own",
       health: { enabled: true },
     });
-    expect(calls[0].body).toMatchObject({ tag: "old", tags: ["spring", "promo"], health: { enabled: true }, access: { password: "secret1" } });
+    expect(calls[0].body).toMatchObject({ tag: "old", tags: ["spring", "promo"], health: { enabled: true }, access: { password: "secret1" }, pixelsMode: "own" });
 
     await client.list({ tags: ["spring", "promo"], campaignId: "c".repeat(24) });
     expect(calls[1].params).toMatchObject({ tags: "spring,promo", campaignId: "c".repeat(24) });

@@ -152,7 +152,11 @@ await client.setRules(id, {
   pixels: [{ provider: 'meta', id: '1234567890' }],
   pixelsConsentAcknowledged: true,
 });
+await client.setRules(id, { pixelsMode: 'account' }); // or 'own' / 'none'
 ```
+
+`pixelsMode` picks whose pixels load: those of your account settings
+(`account`, only on a page the link opens), the link's own, or none.
 
 Plan-gated fields (`urlShortener.utmBuilder`, `urlShortener.retargetingPixels`,
 `urlShortener.campaigns` for a link's `campaignId`, `healthMonitor`, …) answer 403 as `AuthorizationError`

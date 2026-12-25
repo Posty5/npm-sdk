@@ -6,6 +6,8 @@
 
 - `isEnableLandingPage` and `landingPageMode` on `short_link_create` and `short_link_update`: go straight to the
   destination, show a confirmation page, or show a short page that measures the visit and forwards by itself.
+- `pixelsMode` on `short_link_create`, `short_link_update` and `short_link_set_rules`: the pixels of the account
+  settings, the link's own, or none.
 - Needs `@posty5/short-link` 5.2.0.
 
 ## 2.2.0

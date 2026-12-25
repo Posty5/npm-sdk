@@ -10,6 +10,8 @@ export const SHORT_LINK_STATUSES = ["new", "pending", "rejected", "approved", "f
 export const LINK_DEVICE_TYPES = ["tablet", "mobile", "desktop", "other"] as const;
 export const LINK_OS_FAMILIES = ["android", "ios", "windows", "macos", "linux"] as const;
 export const LINK_PIXEL_PROVIDERS = ["meta", "googleAds", "tiktok", "linkedin", "x", "pinterest"] as const;
+/** Whose pixels a link uses (`LinkPixelsMode`). */
+export const LINK_PIXELS_MODES = ["account", "own", "none"] as const;
 /** Which page a link shows while its landing page is on (`LandingPageMode`). */
 export const LINK_LANDING_PAGE_MODES = ["confirm", "auto"] as const;
 export const LINK_CAMPAIGN_COLORS = ["slate", "red", "orange", "amber", "green", "teal", "blue", "indigo", "purple", "pink"] as const;

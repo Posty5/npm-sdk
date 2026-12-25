@@ -1,4 +1,4 @@
-import { ILinkAccessInput, ILinkHealthInput, ILinkPixel, ILinkRoutingRule, ILinkUtm, ILinkVariant } from './link-rules';
+import { ILinkAccessInput, ILinkHealthInput, ILinkPixel, ILinkRoutingRule, ILinkUtm, ILinkVariant, LinkPixelsMode } from './link-rules';
 
 export * from './link-rules';
 export * from './link-campaign';
@@ -53,6 +53,12 @@ export interface ICreateShortLinkRequest {
     pixels?: ILinkPixel[] | null;
     /** Must be `true` when pixels are first set (lawful-basis attestation). */
     pixelsConsentAcknowledged?: boolean;
+    /**
+     * Whose pixels the link uses: `account` (the ones in account settings, only on
+     * a page the link opens), `own` (its `pixels`) or `none`. Left out: `own` when
+     * the link has pixels, otherwise `account`.
+     */
+    pixelsMode?: LinkPixelsMode;
     /** Destination health monitoring. Feature key `healthMonitor`. */
     health?: ILinkHealthInput;
     /**
@@ -134,6 +140,12 @@ export interface IUpdateShortLinkRequest {
     pixels?: ILinkPixel[] | null;
     /** Must be `true` when pixels are first set (lawful-basis attestation). */
     pixelsConsentAcknowledged?: boolean;
+    /**
+     * Whose pixels the link uses: `account` (the ones in account settings, only on
+     * a page the link opens), `own` (its `pixels`) or `none`. Left out: `own` when
+     * the link has pixels, otherwise `account`.
+     */
+    pixelsMode?: LinkPixelsMode;
     /** Destination health monitoring. Feature key `healthMonitor`. */
     health?: ILinkHealthInput;
     /**
