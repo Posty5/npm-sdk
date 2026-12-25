@@ -8,13 +8,6 @@
   destination, show a confirmation page, or show a short page that measures the visit and forwards by itself.
 - Needs `@posty5/short-link` 5.2.0.
 
-## Unreleased
-
-### Added
-
-- `pixels` and `pixelsConsentAcknowledged` on `qr_code_create` and `qr_code_update` (dynamic codes only, plan-gated).
-  Needs the next `@posty5/qr-code` release.
-
 ## 2.2.0
 
 ### Added

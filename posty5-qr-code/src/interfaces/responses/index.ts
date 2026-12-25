@@ -1,5 +1,5 @@
 import { ILinkStatisticsDailyRow, ILinkStatisticsResponse, ILinkStatisticsVisitTotals, IPaginationMeta } from "@posty5/core";
-import { IQRCodeAccessResponse, IQRCodePixel, QRCodeMode, QrCodeStatusType } from "../types/type";
+import { IQRCodeAccessResponse, QRCodeMode, QrCodeStatusType } from "../types/type";
 import { IQRCodePageInfo, IQRCodeTarget, IQRCodeOptions } from "../requests";
 
 /**
@@ -91,10 +91,6 @@ export interface IQRCode {
  * QR Code full details response (from GET by ID)
  */
 export interface IQRCodeFullDetailsResponse extends IQRCode {
-  /** Retargeting pixels; empty when the code has none. */
-  pixels?: IQRCodePixel[];
-  /** When the lawful basis for the pixels was confirmed (ISO date). */
-  pixelsAcknowledgedAt?: string | null;
   /** User ID who created the QR code */
   userId?: string;
   /** Template object (populated) */

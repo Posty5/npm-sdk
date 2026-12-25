@@ -85,9 +85,9 @@ function withoutMode<T extends object>(base: T): Omit<T, "mode"> {
   return rest;
 }
 
-/** `base` without `access`: static-only types (Wi-Fi) take no scan rules or pixels. */
-function withoutDynamicFields<T extends object>(base: T): Omit<T, "access" | "pixels" | "pixelsConsentAcknowledged"> {
-  const { access: _access, pixels: _pixels, pixelsConsentAcknowledged: _acknowledged, ...rest } = base as T & { access?: unknown; pixels?: unknown; pixelsConsentAcknowledged?: unknown };
+/** `base` without `access`: static-only types (Wi-Fi) take no scan rules. */
+function withoutAccess<T extends object>(base: T): Omit<T, "access"> {
+  const { access: _access, ...rest } = base as T & { access?: unknown };
   return rest;
 }
 
@@ -105,20 +105,6 @@ export function checkQrCodeAccess(target: IQrCodeTargetArgs, mode: QRCodeMode | 
   }
 }
 
-/**
- * Refuses pixels on a static-only type or an explicitly static code, before any
- * request; the API would answer 400 "Tracking pixels are only available for
- * dynamic QR codes". `null` / `[]` (remove) passes.
- */
-export function checkQrCodePixels(target: IQrCodeTargetArgs, mode: QRCodeMode | undefined, pixels: readonly unknown[] | null | undefined): void {
-  if (!pixels?.length) {
-    return;
-  }
-  if (QR_CODE_STATIC_ONLY_TYPES.includes(target.type) || mode === "static") {
-    throw new ToolInputError(`pixels are only available for dynamic QR codes; type "${target.type}"${mode ? `, mode "${mode}"` : ""} cannot take them.`);
-  }
-}
-
 /** Creates a QR code through the SDK method of its `type`. Check the type's fields with `requireFields` first. */
 export function createQrCode(client: QRCodeClient, base: IQRCodeRequest, target: IQrCodeTargetArgs): Promise<IQRCode> {
   const blocks = targetBlocks(target);
@@ -128,7 +114,7 @@ export function createQrCode(client: QRCodeClient, base: IQRCodeRequest, target:
     case "email":
       return client.createEmail({ ...base, email: blocks.email });
     case "wifi":
-      return client.createWifi({ ...withoutDynamicFields(base), mode: base.mode === "dynamic" ? undefined : base.mode, wifi: blocks.wifi });
+      return client.createWifi({ ...withoutAccess(base), mode: base.mode === "dynamic" ? undefined : base.mode, wifi: blocks.wifi });
     case "call":
       return client.createCall({ ...base, call: blocks.call });
     case "sms":
@@ -163,7 +149,7 @@ export function updateQrCode(client: QRCodeClient, id: string, base: IUpdateQRCo
     case "email":
       return client.updateEmail(id, { ...base, email: blocks.email }, version);
     case "wifi":
-      return client.updateWifi(id, { ...withoutDynamicFields(base), mode: base.mode === "dynamic" ? undefined : base.mode, wifi: blocks.wifi }, version);
+      return client.updateWifi(id, { ...withoutAccess(base), mode: base.mode === "dynamic" ? undefined : base.mode, wifi: blocks.wifi }, version);
     case "call":
       return client.updateCall(id, { ...base, call: blocks.call }, version);
     case "sms":
