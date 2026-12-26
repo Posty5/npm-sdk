@@ -4,7 +4,7 @@ import { ILinkUtm } from './link-rules';
 export type LinkCampaignColor =
     | 'slate' | 'red' | 'orange' | 'amber' | 'green' | 'teal' | 'blue' | 'indigo' | 'purple' | 'pink';
 
-/** `POST /api/link-campaign`. Feature key `urlShortener.campaigns` (plan-gated). */
+/** `POST /api/link-campaign`. Open on every plan. */
 export interface ICreateLinkCampaignRequest {
     /** 1 – the API's name limit, trimmed */
     name: string;

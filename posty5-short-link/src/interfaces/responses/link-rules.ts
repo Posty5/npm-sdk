@@ -1,4 +1,4 @@
-import { ILinkPixel, ILinkRoutingRule, ILinkUtm, ILinkVariant } from '../requests/link-rules';
+import { ILinkPixel, ILinkRoutingRule, ILinkUtm, ILinkVariant, LinkPixelsMode } from '../requests/link-rules';
 
 /** `access` as responses carry it: never the password, only `hasPassword`. */
 export interface ILinkAccess {
@@ -44,4 +44,6 @@ export interface IShortLinkRulesResponse {
     utm?: ILinkUtm | null;
     pixels?: ILinkPixel[];
     pixelsAcknowledgedAt?: string | null;
+    /** Absent on links saved without one: `own` when there are pixels, otherwise `account`. */
+    pixelsMode?: LinkPixelsMode | null;
 }

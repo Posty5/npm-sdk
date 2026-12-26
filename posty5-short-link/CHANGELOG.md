@@ -1,5 +1,27 @@
 # Changelog
 
+## 5.2.0 — Redirect mode
+
+Additive (minor). Needs the API release with the redirect mode
+(short-link-redirect-mode); an older API refuses the new field.
+
+### Added
+
+- `landingPageMode` (`"confirm"` | `"auto"`) on `create()`, `update()` and every
+  returned link, with the `LandingPageMode` type. It picks the page visitors see
+  while `isEnableLandingPage` is true: `confirm` (the default, as before) waits
+  for Continue; `auto` loads the owner's Google Analytics and pixels, then
+  forwards by itself. An update that omits it keeps the stored mode.
+- `pixelsMode` (`"account"` | `"own"` | `"none"`) on `create()`, `update()`,
+  `setRules()` and `get()`, with the `LinkPixelsMode` type: use the pixels of the
+  account settings, the link's own, or none. Account pixels load only on a page
+  the link opens. Needs the API release with account tracking.
+
+### Changed
+
+- `pageInfo.title` and `pageInfo.description` are no longer required while the
+  landing page is on: an empty one is filled from the destination page.
+
 ## 5.1.0 — List date filters
 
 Additive (minor): optional fields only, no behaviour change for existing

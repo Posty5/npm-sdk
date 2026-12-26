@@ -2,7 +2,7 @@ import { z } from "zod";
 import { MCP_BULK_MAX_ROWS } from "../config/limits.config";
 import { CREATE_SHORT_LINK_FEATURE_PATH } from "../config/link-costs.config";
 import { LINK_CLOCK_PATTERN, LINK_RULE_ID_PATTERN, LINK_UTM_VALUE_PATTERN, SHORT_LINK_CONTROLS_LIMITS as L } from "../config/short-link-controls-limits.config";
-import { LINK_CAMPAIGN_COLORS, LINK_DEVICE_TYPES, LINK_OS_FAMILIES, LINK_PIXEL_PROVIDERS, SHORT_LINK_STATUSES } from "../config/short-links-enums.config";
+import { LINK_CAMPAIGN_COLORS, LINK_DEVICE_TYPES, LINK_LANDING_PAGE_MODES, LINK_OS_FAMILIES, LINK_PIXEL_PROVIDERS, LINK_PIXELS_MODES, SHORT_LINK_STATUSES } from "../config/short-links-enums.config";
 import { dateField } from "../core/date-field.helper";
 import { defineTool, idField, pageFields, pickPage, versionField, withoutPaging } from "../core/define-tool.helper";
 import { batchIdempotencyKey, describeBatch, unwrapBulkError } from "../core/link-bulk.helper";
@@ -18,7 +18,7 @@ const pageInfoField = z
     description: z.string().optional(),
   })
   .optional()
-  .describe("Title and description shown on the link's landing page.");
+  .describe("Title and description of the confirmation page and of link previews. An empty one uses the destination page's own.");
 
 const CAMPAIGN_ID = "The campaign's _id, from short_link_campaign_list.";
 
@@ -110,6 +110,11 @@ const pixelsConsentField = z
   .optional()
   .describe("Set true only after asking the user, and only when the user confirms they have a lawful basis to track visitors (e.g. a cookie consent). Required the first time pixels are set. Never set it on your own.");
 
+const pixelsModeField = z
+  .enum(LINK_PIXELS_MODES)
+  .optional()
+  .describe('Whose pixels the link uses. "account": the ones the user set in account settings, only on a page the link opens. "own": the pixels given here. "none": no pixel. Left out: "own" when the link has pixels, otherwise "account".');
+
 const ruleSections = {
   access: accessField,
   routing: routingField,
@@ -117,6 +122,7 @@ const ruleSections = {
   utm: utmField,
   pixels: pixelsField,
   pixelsConsentAcknowledged: pixelsConsentField,
+  pixelsMode: pixelsModeField,
 };
 
 const utmInput = z
@@ -140,11 +146,16 @@ const editableFields = {
     .nullable()
     .optional()
     .describe(`Up to ${L.MAX_TAGS} tags (unique ignoring case) for grouping links; the list replaces the stored one; null or [] removes them. Existing tags: short_link_list_tags. (The old single "tag" field is deprecated; use tags.)`),
-  campaignId: z.string().nullable().optional().describe(`The campaign the link belongs to: ${CAMPAIGN_ID} "" or null detaches. Campaigns are plan-gated.`),
+  campaignId: z.string().nullable().optional().describe(`The campaign the link belongs to: ${CAMPAIGN_ID} "" or null detaches. Adding a link to a campaign is plan-gated.`),
   health: z.object({ enabled: z.boolean() }).optional().describe("Destination health monitoring on or off; results appear in short_link_get under health. The health monitor is plan-gated."),
   ...ruleSections,
   templateId: z.string().optional().describe("QR code template id, from qr_code_list_templates."),
   isEnableMonetization: z.boolean().optional(),
+  isEnableLandingPage: z.boolean().optional().describe("true shows visitors a page before the destination (landingPageMode picks which); false sends them straight there. A new link defaults to false."),
+  landingPageMode: z
+    .enum(LINK_LANDING_PAGE_MODES)
+    .optional()
+    .describe('Used while isEnableLandingPage is true. "confirm" (default): the destination, pageInfo and a Continue button. "auto": a short page that loads the owner\'s Google Analytics and pixels, then forwards by itself; pick it to measure visits.'),
   pageInfo: pageInfoField,
 };
 
@@ -350,7 +361,7 @@ export const SHORT_LINK_TOOLS: IToolDefinition[] = [
     toolset: "short-links",
     access: "write",
     title: "Create a link campaign",
-    description: "Creates a link campaign. Attach links with short_link_create / short_link_update campaignId. Names are unique per account. Campaigns are plan-gated.",
+    description: "Creates a link campaign. Attach links with short_link_create / short_link_update campaignId. Names are unique per account. Open on every plan; adding links is plan-gated.",
     input: z.object({ name: z.string().trim().min(1).max(L.CAMPAIGN_NAME_MAX_LENGTH), ...campaignFields }),
     run: (args, { clients }) => clients.linkCampaigns.create(args),
     entity: (result) => ({ entityType: "linkCampaign", entityId: result?._id }),
@@ -360,7 +371,7 @@ export const SHORT_LINK_TOOLS: IToolDefinition[] = [
     toolset: "short-links",
     access: "write",
     title: "Update a link campaign",
-    description: "Changes a link campaign. Fields left out keep their value. Campaigns are plan-gated.",
+    description: "Changes a link campaign. Fields left out keep their value. Open on every plan.",
     input: z.object({ id: idField(CAMPAIGN_ID), version: versionField("the campaign"), name: z.string().trim().min(1).max(L.CAMPAIGN_NAME_MAX_LENGTH).optional(), ...campaignFields }),
     annotations: { idempotent: true },
     run: ({ id, version, ...changes }, { clients }) => clients.linkCampaigns.update(id, changes, version),

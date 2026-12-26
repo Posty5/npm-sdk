@@ -1,4 +1,4 @@
-import { ILinkAccessInput, ILinkHealthInput, ILinkPixel, ILinkRoutingRule, ILinkUtm, ILinkVariant } from './link-rules';
+import { ILinkAccessInput, ILinkHealthInput, ILinkPixel, ILinkRoutingRule, ILinkUtm, ILinkVariant, LinkPixelsMode } from './link-rules';
 
 export * from './link-rules';
 export * from './link-campaign';
@@ -8,12 +8,21 @@ export * from './link-campaign';
  * is true (instead of being redirected straight to `baseUrl`).
  */
 export interface IPageInfo {
-    /** Page title. Required when `isEnableLandingPage` is true. */
+    /** Page title. Left out or empty, the destination page's own title is used. */
     title?: string;
-    /** Page description. Required when `isEnableLandingPage` is true. */
+    /** Page description. Left out or empty, the destination page's own description is used. */
     description?: string;
     descriptionIsHtmlFile?: boolean;
 }
+
+/**
+ * Which page visitors see while `isEnableLandingPage` is true.
+ *
+ * - `confirm`: the destination, your title and description, and a Continue button.
+ * - `auto`: a short redirect page that loads your Google Analytics and pixels,
+ *   then forwards by itself in under a second.
+ */
+export type LandingPageMode = 'confirm' | 'auto';
 
 export interface ICreateShortLinkRequest {
     name?: string | null;
@@ -44,6 +53,12 @@ export interface ICreateShortLinkRequest {
     pixels?: ILinkPixel[] | null;
     /** Must be `true` when pixels are first set (lawful-basis attestation). */
     pixelsConsentAcknowledged?: boolean;
+    /**
+     * Whose pixels the link uses: `account` (the ones in account settings, only on
+     * a page the link opens), `own` (its `pixels`) or `none`. Left out: `own` when
+     * the link has pixels, otherwise `account`.
+     */
+    pixelsMode?: LinkPixelsMode;
     /** Destination health monitoring. Feature key `healthMonitor`. */
     health?: ILinkHealthInput;
     /**
@@ -56,10 +71,12 @@ export interface ICreateShortLinkRequest {
     templateId: string;
     customLandingId?: string | null;
     /**
-     * Show an interstitial page with `pageInfo.title` and `pageInfo.description`
-     * before the redirect. Default `false` (direct redirect).
+     * Show a page before the redirect; `landingPageMode` picks which one.
+     * Default `false` (direct redirect).
      */
     isEnableLandingPage?: boolean;
+    /** Which page, while `isEnableLandingPage` is true. Default `confirm`. */
+    landingPageMode?: LandingPageMode | null;
     /**
      * Android destination (deep link) opened instead of `baseUrl` on Android.
      *
@@ -90,7 +107,7 @@ export interface ICreateShortLinkRequest {
      * @deprecated Never accepted by the API; ignored by this SDK and removed in 5.0.0.
      */
     isEnableMonetization?: boolean | null;
-    /** Landing-page content; title and description are required when `isEnableLandingPage` is true. */
+    /** Texts of the `confirm` page; an empty one is filled from the destination page. */
     pageInfo?: IPageInfo;
 }
 
@@ -123,6 +140,12 @@ export interface IUpdateShortLinkRequest {
     pixels?: ILinkPixel[] | null;
     /** Must be `true` when pixels are first set (lawful-basis attestation). */
     pixelsConsentAcknowledged?: boolean;
+    /**
+     * Whose pixels the link uses: `account` (the ones in account settings, only on
+     * a page the link opens), `own` (its `pixels`) or `none`. Left out: `own` when
+     * the link has pixels, otherwise `account`.
+     */
+    pixelsMode?: LinkPixelsMode;
     /** Destination health monitoring. Feature key `healthMonitor`. */
     health?: ILinkHealthInput;
     /**
@@ -136,11 +159,12 @@ export interface IUpdateShortLinkRequest {
     templateType?: string | null;
     recaptcha?: string | null;
     /**
-     * Show an interstitial page before the redirect. Omit it to keep the stored
-     * value; `pageInfo.title` and `pageInfo.description` are required when the
-     * effective value is true.
+     * Show a page before the redirect; `landingPageMode` picks which one. Omit
+     * it to keep the stored value.
      */
     isEnableLandingPage?: boolean | null;
+    /** Omit it to keep the stored mode; `null` goes back to `confirm`. */
+    landingPageMode?: LandingPageMode | null;
     /**
      * Android destination (deep link).
      *

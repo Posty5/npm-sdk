@@ -89,6 +89,14 @@ export interface ILinkUtm {
     content?: string | null;
 }
 
+/**
+ * Whose pixels a link uses:
+ * - `account`: the ones in account settings, only on a page the link opens
+ * - `own`: the link's `pixels`
+ * - `none`: no pixel
+ */
+export type LinkPixelsMode = "account" | "own" | "none";
+
 /** One retargeting pixel; one per provider, ≤ 5. The id is checked against the provider's pattern. */
 export interface ILinkPixel {
     provider: LinkPixelProvider;
@@ -114,6 +122,8 @@ export interface IShortLinkRulesInput {
     pixels?: ILinkPixel[] | null;
     /** Required `true` the first time pixels are set (lawful-basis attestation). */
     pixelsConsentAcknowledged?: boolean;
+    /** Whose pixels the link uses; see `LinkPixelsMode`. */
+    pixelsMode?: LinkPixelsMode;
     /** The link's destination; read from the link when omitted (update requires it). */
     baseUrl?: string;
     /** The link's QR template; read from the link when omitted (update requires it with an API key). */

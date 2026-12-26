@@ -152,10 +152,14 @@ await client.setRules(id, {
   pixels: [{ provider: 'meta', id: '1234567890' }],
   pixelsConsentAcknowledged: true,
 });
+await client.setRules(id, { pixelsMode: 'account' }); // or 'own' / 'none'
 ```
 
+`pixelsMode` picks whose pixels load: those of your account settings
+(`account`, only on a page the link opens), the link's own, or none.
+
 Plan-gated fields (`urlShortener.utmBuilder`, `urlShortener.retargetingPixels`,
-`urlShortener.campaigns`, `healthMonitor`, …) answer 403 as `AuthorizationError`
+`urlShortener.campaigns` for a link's `campaignId`, `healthMonitor`, …) answer 403 as `AuthorizationError`
 on a plan without them.
 
 ### Tags and campaigns
@@ -276,10 +280,11 @@ Create a new short link with optional custom slug, landing page, deep links, and
   - `customLandingId` (string, optional): Custom slug for branded short links
   - `tag` (string, optional): Custom tag for grouping/filtering
   - `refId` (string, optional): External reference ID from your system
-  - `isEnableLandingPage` (boolean, optional, default `false`): Show a page with `pageInfo` before the redirect
-  - `pageInfo` (object, required when `isEnableLandingPage` is true): Landing page content
-    - `title` (string): Page title
-    - `description` (string): Page description
+  - `isEnableLandingPage` (boolean, optional, default `false`): Show a page before the redirect
+  - `landingPageMode` (`"confirm"` | `"auto"`, optional, default `"confirm"`): Which page. `confirm` shows the destination, your `pageInfo` and a Continue button; `auto` loads your Google Analytics and pixels, then forwards by itself in under a second
+  - `pageInfo` (object, optional): Texts of the `confirm` page
+    - `title` (string): Page title; empty uses the destination's own
+    - `description` (string): Page description; empty uses the destination's own
     - `descriptionIsHtmlFile` (boolean): Whether description is HTML
   - `androidUrl` / `iosUrl` (string, optional): Destination opened on Android / iOS
     instead of `baseUrl`. `https:`, `http:` or an app scheme such as `myapp://`;
@@ -400,7 +405,7 @@ Retrieve complete details of a specific short link by ID.
 - `status` (string): Link status
 - `tag` (string): Custom tag
 - `refId` (string): External reference
-- `isEnableLandingPage` (boolean) and `pageInfo` (object): Landing page setting and content
+- `isEnableLandingPage` (boolean), `landingPageMode` (string) and `pageInfo` (object): Landing page setting, mode and content
 - `androidUrl` / `iosUrl` (string): Deep links (owner only; not in `list()` results)
 - `isSupportAndroidDeepUrl` / `isSupportIOSDeepUrl` (boolean): Always `!!androidUrl` / `!!iosUrl`
 - `createdAt` (string): Creation timestamp
@@ -619,7 +624,8 @@ Update an existing short link's destination URL or metadata. The short URL remai
   - `tag` (string, optional): Updated tag
   - `refId` (string, optional): Updated reference ID
   - `isEnableLandingPage` (boolean, optional): Turn the landing page on or off. **Omit it to keep the stored value.**
-  - `pageInfo` (object, optional): Updated landing page content (title and description required while the landing page is on)
+  - `landingPageMode` (`"confirm"` | `"auto"`, optional): Which page. **Omit it to keep the stored value.**
+  - `pageInfo` (object, optional): Updated landing page content; an empty title or description goes back to the destination's own
   - `androidUrl` / `iosUrl` (string, optional): Deep links.
     - Key present → that value; `""` or `null` clears it.
     - Key absent and `baseUrl` changed → re-derived from the new target page's app-link tags.

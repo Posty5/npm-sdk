@@ -63,6 +63,17 @@ describe("Short Link SDK — payloads (offline)", () => {
     });
   });
 
+  it("sends the redirect mode as given, on create and update", async () => {
+    const { http, calls } = stubHttp();
+    const client = new ShortLinkClient(http);
+
+    await client.create({ baseUrl: "https://example.com", templateId, isEnableLandingPage: true, landingPageMode: "auto" });
+    await client.update("sl1", { baseUrl: "https://example.com", templateId, landingPageMode: "confirm" }, 0);
+
+    expect(calls[0].body).toMatchObject({ isEnableLandingPage: true, landingPageMode: "auto" });
+    expect(calls[1].body).toEqual({ baseUrl: "https://example.com", templateId, landingPageMode: "confirm" });
+  });
+
   it("on update, sends an empty deep link to clear it and leaves absent keys absent", async () => {
     const { http, calls } = stubHttp();
     const client = new ShortLinkClient(http);
@@ -197,9 +208,10 @@ describe("Short Link SDK — short link controls payloads (offline)", () => {
       utm: { source: "news", medium: "email" },
       pixels: [{ provider: "meta", id: "1234567890" }],
       pixelsConsentAcknowledged: true,
+      pixelsMode: "own",
       health: { enabled: true },
     });
-    expect(calls[0].body).toMatchObject({ tag: "old", tags: ["spring", "promo"], health: { enabled: true }, access: { password: "secret1" } });
+    expect(calls[0].body).toMatchObject({ tag: "old", tags: ["spring", "promo"], health: { enabled: true }, access: { password: "secret1" }, pixelsMode: "own" });
 
     await client.list({ tags: ["spring", "promo"], campaignId: "c".repeat(24) });
     expect(calls[1].params).toMatchObject({ tags: "spring,promo", campaignId: "c".repeat(24) });

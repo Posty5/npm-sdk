@@ -114,8 +114,8 @@ the numbers are visits to its Posty5 page, not scans. No credits.
 
 `short_link_create` / `short_link_update` take `tags`, `campaignId`, `health`
 and the controls `access` (start, end, visit limit, fallback URL, password),
-`routing` (up to 20 ordered rules), `variants` (0 or 2–5), `utm`, `pixels`
-and `pixelsConsentAcknowledged`. Per visit: access, then routing (first match),
+`routing` (up to 20 ordered rules), `variants` (0 or 2–5), `utm`, `pixels`,
+`pixelsConsentAcknowledged` and `pixelsMode` (`account`, `own`, `none`). Per visit: access, then routing (first match),
 then variants, else the target.
 
 | Tool | Access | What it does |

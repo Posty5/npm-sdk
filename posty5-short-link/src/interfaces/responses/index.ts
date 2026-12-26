@@ -1,5 +1,6 @@
 import { ILinkStatisticsDailyRow, ILinkStatisticsResponse, ILinkStatisticsVisitTotals, IPaginationResponse } from "@posty5/core";
 import { ShortLinkStatusType } from "../../types/type";
+import type { LandingPageMode } from "../requests";
 import { ILinkHealth, ILinkHealthSummary, IShortLinkRulesResponse } from "./link-rules";
 
 export * from "./link-rules";
@@ -76,6 +77,8 @@ export interface IShortLinkResponse {
   qrCodeTemplateName?: string;
   /** Whether visitors see the interstitial page first. Included in `list()` results. */
   isEnableLandingPage?: boolean;
+  /** Which page they see: `confirm` waits for Continue, `auto` forwards by itself. */
+  landingPageMode?: LandingPageMode;
   /**
    * @deprecated Never returned by the API; removed in 5.0.0.
    */
